@@ -96,10 +96,45 @@ python -c "from agent.agent import create_chat, ask; print(ask(create_chat(), 'W
 
 ### Troubleshooting
 
-- **`503 UNAVAILABLE` / "high demand"**: the model is overloaded on Google's side. Try again, or change `MODEL` in `agent/agent.py` to another model from `list_models`.
-- **`429 RESOURCE_EXHAUSTED`**: the free tier allows about 20 requests per model per day, and one question uses 2 to 3 requests. The limit is per model, so you can switch `MODEL` to another flash model from `list_models`, or wait for the daily reset (about 09:00 Oslo time).
+- **`503` or `429` errors**: see [Models and API errors](#models-and-api-errors) below.
 - **`ModuleNotFoundError: No module named 'agent'`**: run the command from the project root, with `-m`.
 - **API key errors**: check that `.env` is in the project root and the line is exactly `GEMINI_API_KEY=...` with no quotes or spaces.
+
+### Models and API errors
+
+The model is set at the top of `agent/agent.py`:
+
+```python
+MODEL = "gemini-3.5-flash"
+```
+
+If you get an error, change it to another model from this list. All of them are free on the Gemini API free tier and were available to our key on 30 Nov 2026 (checked against Google's pricing page and with `list_models`):
+
+| Model | Notes |
+|---|---|
+| `gemini-3.5-flash` | Default. Not listed on the pricing page, but works on our free key. Tested with our tools: correct answers. |
+| `gemini-3.8-flash` | Newest flash model. Often busy (503). |
+| `gemini-3.6-flash` | Often busy (503). |
+| `gemini-3.5-flash-lite` | Smaller and faster. Good fallback when the others are busy. |
+| `gemini-4-hydrogen` | Free, but free-tier prompts may be used by Google to improve its products. |
+
+Not on the free tier (do not use): `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, and `gemini-3.1-pro-preview`. `gemini-3.7-flash` shows up in `list_models` but not on Google's pricing page, so we do not rely on it.
+
+Run `python -m agent.list_models` to see the models your own key can use.
+
+**`503 UNAVAILABLE` ("high demand")**
+- Meaning: Google's servers for that model are overloaded. It is not your key or our code, and it does not use up your quota.
+- Fix: wait a minute and try again, or switch to another model from the table.
+
+**`429 RESOURCE_EXHAUSTED` ("quota exceeded")**
+- Meaning: you have used the free daily limit for that model, about 20 requests per model per day.
+- One question uses 2 to 3 requests: one where Gemini asks for the tools, one where it writes the answer, plus one more if it has to retry after a tool error. That is only about 7 to 10 questions per model per day.
+- Fix: the limit is per model, so switch to another model from the table. The quota resets daily, at about 09:00 Oslo time.
+
+**Before a demo**
+- Avoid testing on the same day, so the quota is full.
+- Keep a second API key (from another team member) as a backup.
+- Have a recorded demo ready in case all models are busy.
 
 ### Limitations
 
