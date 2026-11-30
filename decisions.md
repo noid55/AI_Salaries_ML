@@ -21,7 +21,7 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Decision: add a keyword fallback (e.g. "computer vision", "mlops", "architect", "analyst") for titles with no exact match. "Other" is now 24.0% of rows.
 - Decision: 11 titles were listed under more than one real category, and the last one in the dictionary won silently. We now resolve them explicitly in `OVERRIDES`. Each override keeps the category that was already winning, so numbers did not change.
 - Decision: generic titles ("Engineer", "Manager", "Product Manager", "Associate", "Consultant") stay in "Other". They are ambiguous, and guessing would add noise.
-- Open: "NLP" (19 rows) and "Database & Network Engineer" (93 rows) are very small classes. Consider merging them into larger categories before modelling.
+- Decision: merge NLP and Computer Vision into ML Engineer, and Database & Network Engineer into DevOps & Infrastructure Engineer, because classes of 19, 142 and 93 rows are too small to learn from. The original is kept as `job_category_detailed`. Side effect: merged database/network rows now use ISCO 2522 (exposure 0.57) instead of 2529 (0.49).
 
 ## 4. AI exposure data
 - Source: ILO GenAI exposure scores (Gmyrek et al., 2025).

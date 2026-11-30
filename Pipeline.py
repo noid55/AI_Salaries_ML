@@ -99,6 +99,17 @@ exposure_occ = (
 print(exposure_occ.shape)                      # expect (427, 6)
 assert exposure_occ["ISCO_08"].is_unique
 
+# Merge very small categories into related larger ones (for modelling)
+CATEGORY_MERGES = {
+    "NLP": "ML Engineer",
+    "Computer Vision": "ML Engineer",
+    "Database & Network Engineer": "DevOps & Infrastructure Engineer",
+}
+clean_salary_df["job_category_detailed"] = clean_salary_df["job_category"]   # keep the original
+clean_salary_df["job_category"] = clean_salary_df["job_category"].replace(CATEGORY_MERGES)
+print(clean_salary_df["job_category"].value_counts())
+
+
 # 5b. Bridge: job category -> ISCO code
 CATEGORY_TO_ISCO = {
     "Data Analyst": 2511,
