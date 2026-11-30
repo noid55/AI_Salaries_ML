@@ -1,4 +1,4 @@
-                               # Decision log
+# Decision log
 
 Format: what we found, what we decided, why. Add new entries at the bottom of each section.
 
@@ -42,11 +42,23 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Caveat: ISCO-08 has no "data scientist" or "ML engineer" occupation, so these are judgement calls (least certain: Data Analyst, Data Engineer, Research Scientist, AI Architect).
 - Why category-level and not title-level: fast, explainable, and the categories are needed as a model feature anyway. Title-level mapping would only help the generic "Other" titles ("Engineer", "Manager", "Associate" = 53% of "Other" rows), which no ISCO code fits.
 - Possible later improvement: title-level overrides for mappable "Other" titles, with category-level as fallback.
-- Result: 24% of rows ("Other / Unclassified") have no exposure score. OPEN: keep with a missing-value flag, impute median plus flag, or drop for the exposure analysis?
+- Result: 24% of rows ("Other / Unclassified") have no exposure score. ~~OPEN: keep with a missing-value flag, impute median plus flag, or drop for the exposure analysis?~~ Decided in §7: keep them, with the median plus a missing flag.
 - Limitation: exposure takes only 6 distinct values (0.44 to 0.57), because every category is a tech job. It is therefore almost redundant with `job_category`, and the effect of exposure on salary may look small. We will report this as a finding about the narrow exposure range within AI/data jobs, not as a pipeline bug.
-- OPEN: is exposure a model feature or something the agent explains afterwards, given the point above?
+- ~~OPEN: is exposure a model feature or something the agent explains afterwards, given the point above?~~ Decided in §7: it is a model feature.
+
+## 7. Modelling (`modelling.py`, PR #1)
+- Decision: the main task is **classification** of salary band (Low / Medium / High). Why: the exam requires a confusion matrix, and a band is easier to explain to someone looking at AI jobs than a dollar estimate. Regression stays optional.
+- Decision: the bands are terciles of `salary_in_usd`, computed on the **training set only** (cut-offs at 110,000 and 170,805 USD). Why: equal-sized classes make the baseline 33%, so accuracy is easy to read. Computing the cut-offs after the split keeps test salaries out of the target definition.
+- Decision: **keep outliers.** Why: with rank-based bands, an extreme salary is simply "High" and can't pull the model. `salary_outlier_flag` is not used as a feature, because it is computed from the salary (that would be leakage).
+- Decision: **AI exposure is a model feature.** The 24% "Other" rows without a score are kept. Their missing value is filled with the training median, and a missing-indicator column is added. This happens inside the scikit-learn `Pipeline`, fitted on training data only.
+- Decision: random 80/20 split, seed 42. Limitation: the split mixes 2020–2025, so it doesn't test how well we predict future years.
+- Result: baseline accuracy 0.332, logistic regression 0.515, random forest (`min_samples_leaf=20`) 0.516. In the ablation, removing exposure changes nothing, because exposure is a lookup of job category.
+- Review note: the final forest was chosen by comparing models on the test set, which makes its score slightly optimistic. The gap to logistic regression is within noise. To do: write down why we use the forest (it gives feature importance, and the agent uses it), or choose `min_samples_leaf` with `cross_val_score` on the training data.
+- Review note (OPEN): the keyword fallback in `Wash_data.py` maps the one-word titles "Analyst" (2,783 rows) to Data Analyst and "Architect" (543 rows) to AI Architect. That conflicts with the rule in §3 that generic titles stay in "Other". Without these two rules, "Other" would be about 28.6% instead of 24.0%. Options: keep them and write down why (in an AI/data salary survey, "Analyst" most likely means data analyst), or drop them and rerun `Pipeline.py` and `modelling.py`.
+- Reproducibility: `requirements.txt` pins `scikit-learn==1.9.1`, because the saved model (`results/salary_band_model.joblib`) only loads reliably with that version. Checked 30 Nov: a fresh environment reproduces every number, and `Pipeline.py` rebuilds the same `clean_salaries.csv`.
 
 ## Open team questions
-- Classification (salary band) or regression, or both? (Checklist suggests classification as the main task.)
-- Is AI exposure a model feature, or only something the agent explains afterwards?
+- ~~Classification (salary band) or regression, or both?~~ Decided in §7: classification.
+- ~~Is AI exposure a model feature, or only something the agent explains afterwards?~~ Decided in §7: it is a model feature.
+- Keep or drop the keyword rules for "Analyst" and "Architect"? (§7)
 - Which LLM tool for the agent, and does anyone already have a free API key?

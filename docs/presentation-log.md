@@ -103,3 +103,10 @@
 - **What:** Median salary for the six exposure values (rows without a score excluded): 0.44 → 155,000 USD (1,014 rows); 0.49 → 110,000 (16,709); 0.53 → 160,000 (13,566); 0.55 → 135,700 (9,197); 0.56 → 149,080 (12,078); 0.57 → 150,000 (2,080). No monotonic trend (rank correlation across the six groups about -0.09, based on only six points).
 - **Why it matters for the slides:** supports the ablation finding that exposure adds nothing beyond job category. Each exposure value is one or two job categories, so any pattern would reflect job type, not exposure. This is a limitation of our data (narrow range, all tech jobs), not a finding about exposure in general.
 - **Source:** `results/exposure_vs_salary.csv`, `modelling.py` cell 10
+
+### 2026-11-30: PR #1 review, reproducibility check and two likely questions
+- **Who:** Eirik (review with Claude)
+- **Slide section:** Pipeline / Limitations
+- **What:** Ran `Pipeline.py` and `modelling.py` in a fresh environment with `requirements.txt` (scikit-learn 1.9.1). The clean CSV and every model number came out exactly the same, and `modelling.py` runs in about 40 seconds. No leakage found: duplicates are dropped before the split, the band cut-offs and preprocessing are learned on training data only, and the salary columns are blocked from the features. Two weak spots: (1) the keyword fallback maps the one-word titles "Analyst" (2,783 rows) and "Architect" (543 rows) to Data Analyst and AI Architect, although generic titles are supposed to stay in "Other". Without them, "Other" would be about 28.6%, not 24.0%. (2) The final forest was chosen on the test set, and it ties with logistic regression.
+- **Why it matters for the slides:** we now have checked answers to "is it reproducible?" and "how did you avoid leakage?". Prepare for "how do you know a plain 'Architect' is an AI architect?" (the 56% → 24% slide) and "why the forest and not logistic regression?".
+- **Source:** PR #1 review comment, `decisions.md` §7
