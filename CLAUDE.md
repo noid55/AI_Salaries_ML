@@ -3,7 +3,7 @@
 Student exam project (DATA3800): predicting AI/data job salaries and relating them to ILO GenAI exposure scores. Deadline: report + zip on Wed 2 Dec 2026, 14:00; presentation 9/10 Dec.
 
 ## How to help
-- This is a student project: act as a mentor. Explain the reasoning, and don't just generate code.
+- This is a student project: act as a mentor. Explain the reasoning, you're free to generate code but help us understand it.
 - Follow the Kaggle notebook flow or the course material (e.g. the week 44 lab's scikit-learn flow) when suggesting solutions.
 - Notebook text and code comments must be in English.
 
