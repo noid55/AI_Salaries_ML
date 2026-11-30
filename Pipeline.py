@@ -133,6 +133,8 @@ df = (
 assert len(df) == len(clean_salary_df)         # the join must not add or lose rows
 print(df["exposure_2025"].isna().mean())       # ~0.24, the "Other" rows
 
+df.to_csv("clean_salaries.csv", index=False)   # freezes the dataset - we will be working with this se from now :)
+
 # 6. Analyze
 # Calculate grouped statistics
 
