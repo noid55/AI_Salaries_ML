@@ -68,3 +68,31 @@
 - **What:** For bad input (e.g. experience "senior" instead of "SE", or an unknown job category), the tools return an `{"error": ...}` dict listing the valid values instead of raising an exception. Gemini reads the error and retries with a valid value.
 - **Why it matters for the slides:** a robustness point and a demo example: ask in plain words ("senior data scientist in Norway") and show the agent mapping it to our codes. Prepares us for "what happens if the user types something unexpected?"
 - **Source:** `agent/tools.py` (`salary_stats`, `ai_exposure`)
+
+### 2026-11-30: Agent loop and system prompt (first version)
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** `agent/agent.py` connects Gemini to our tools. The system prompt says: take every number from the tools, map plain words to our codes, always state how many salaries the median is based on, warn under 10, and decline off-topic questions. Each tool call is printed (e.g. `[tool] salary_stats({'role': 'Data Scientist', 'experience': 'SE', 'country': 'NO'})`).
+- **Why it matters for the slides:** the printed tool calls make a strong demo/screenshot: they show the answer is grounded in our data, not invented. Expect "how did you design the prompt?" and "what if the user asks something off-topic?"
+- **Source:** `agent/agent.py` (`SYSTEM_PROMPT`, `ask`), `decisions.md` §7
+
+### 2026-11-30: First working agent run (demo example)
+- **Who:** Eirik
+- **Slide section:** GenAI / Limitations
+- **What:** Asked "What does a senior data scientist earn in Norway?". The agent called `salary_stats(Data Scientist, SE, NO)`, `ai_exposure(Data Scientist)` and `predict_band(...)`, then answered: median $76,508 based on **1** salary, with a warning that fewer than 10 records makes it uncertain; exposure 0.56 (ILO 2025, mapped to "Mathematicians, Actuaries and Statisticians"); band model not ready yet. Follow-up "And in the US?" kept the context: $167,500 from 3,434 records.
+- **Why it matters for the slides:** a ready-made demo dialogue and screenshot: the agent translated plain words into our codes, used only our data, and flagged the thin Norwegian sample itself. Also a limitation: the data is 84% US companies, so most other countries have very few rows. Model note: `gemini-3.8-flash` returned 503 (overloaded), so we use `gemini-3.5-flash`.
+- **Source:** `agent/agent.py`, run on 30 Nov
+
+### 2026-11-30: Agent recovered from its own wrong argument (demo example)
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** For "What does a senior ML engineer earn in Germany?" Gemini first called the tools with role "Machine Learning Engineer". The tools returned an error listing the valid categories, and Gemini called them again with "ML Engineer" and answered correctly.
+- **Why it matters for the slides:** live proof that returning error dicts (instead of crashing) lets the agent correct itself. Good screenshot: the printed tool calls show both attempts.
+- **Source:** `agent/tools.py` (`_check_role`), run on 30 Nov
+
+### 2026-11-30: Free-tier quota limits the agent (about 20 requests per model per day)
+- **Who:** Eirik
+- **Slide section:** Limitations
+- **What:** After a few test runs, Gemini returned 429 RESOURCE_EXHAUSTED: the free tier allows 20 requests per model per day. One question costs 2 to 3 requests (tool call round trip, plus a retry if a tool returns an error), so roughly 7 to 10 questions per model per day.
+- **Why it matters for the slides:** an honest limitation of a free LLM API, and a risk for the live demo. Mitigation: switch to another model (the limit is per model), keep a backup key, and record a fallback demo video.
+- **Source:** error output 30 Nov, README troubleshooting

@@ -2,3 +2,6 @@
 __pycache__/
 # PyCharm settings are personal to each computer
 .idea/
+
+# API keys
+.env

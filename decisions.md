@@ -54,6 +54,9 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Proposed purpose (not final): "Given a job, experience level and country, give the salary band and explain why, including how exposed the job is to AI."
 - Design choice: tools return the row count with every median, so the agent can warn about tiny samples (e.g. Senior Data Scientist in Norway has only 1 row, while the US has 3,434).
 - OPEN: filter country on `company_location` (where the company is) or `employee_residence` (where the person lives)?
+- Built (30 Nov): `agent/agent.py` creates a Gemini chat with the three tools and a system prompt. The SDK's automatic function calling runs the tools for us. The tool calls are printed, so the demo shows where each number comes from.
+- Draft system prompt rules: every number from a tool; map plain words to our codes (Norway -> NO, senior -> SE); retry on tool errors; always state the row count and warn when the median rests on fewer than 10 salaries; decline off-topic questions. Temperature 0.2 for consistent answers. The threshold of 10 is a judgement call, open for the team.
+- API key: read from a local `.env` file (in `.gitignore`); `.env.example` shows the format. The key never goes into git or the zip.
 
 ## Open team questions
 - Classification (salary band) or regression, or both? (Checklist suggests classification as the main task.)

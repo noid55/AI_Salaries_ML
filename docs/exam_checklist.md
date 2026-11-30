@@ -19,7 +19,7 @@
 | 1. Delivery and admin | 0 | 0 | 5 (+1 to check) |
 | 2. Data and cleaning | 6 | 3 | 1 |
 | 3. Models and evaluation | 0 | 0 | 8 |
-| 4. GenAI / agent | 1 | 0 | 6 |
+| 4. GenAI / agent | 2 | 1 | 4 |
 | 5. Notebooks and code | 2 | 1 | 2 |
 | 6. Report | 0 | 1 | 3 + sections |
 | 7. Presentation | 0 | 0 | 3 |
@@ -115,9 +115,11 @@ The instructions require a confusion matrix, which only makes sense for classifi
 - [ ] ❌ Decide what the agent does. Example that fits our data: *"Given a job, experience level and country, predict the salary band and explain in plain language why, including how exposed this job is to AI."* 🎤 👤 B
 - [x] ❌ Pick a tool: an LLM API (Gemini, OpenAI), Hugging Face, LangChain, or a local model with Ollama. Free and reliable beats fancy. 👤 B
   - **Status:** Gemini (free API key) with tool calling. Tool skeletons in `agent/tools.py` on the `agent` branch.
-- [ ] ❌ **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
+- [ ] 🟡 **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
+  - **Status:** uses our data via tools (`agent/tools.py`), tested live 30 Nov. Model output still missing (`predict_band` is a placeholder).
 - [ ] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
-- [ ] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
+- [x] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
+  - **Status:** key lives in `.env` (git-ignored), `.env.example` and README explain the setup.
 - [ ] ❌ Save a screenshot or sample dialogue for the report 👤 B
 - [ ] ❌ Record a short demo video as a fallback in case the live demo fails 🎤 👤 B
 
