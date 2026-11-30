@@ -1,0 +1,5 @@
+model,accuracy,macro F1
+Baseline (most frequent),0.332,0.166
+Logistic regression,0.515,0.514
+Random forest,0.511,0.501
+Random forest (min_samples_leaf=20),0.516,0.509

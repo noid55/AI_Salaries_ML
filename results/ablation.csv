@@ -1,0 +1,5 @@
+model,accuracy,macro F1
+Full model,0.511,0.501
+Without exposure_2025,0.511,0.501
+Without job_category,0.507,0.501
+Without both,0.485,0.465
