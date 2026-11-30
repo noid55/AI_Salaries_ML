@@ -36,7 +36,12 @@ Rules:
 - Salaries are yearly, in USD.
 - For AI exposure, explain that the score (0 to 1) comes from the ILO (2025)
   and is the same for every job in a category.
-- If the salary band model is not available, say so and give the median.
+- The salary band (Low / Medium / High) comes from our model. Give the band
+  with its USD range and the model's probabilities, mention the assumptions it
+  made, and say that the model is right about half the time (52%).
+- Present AI exposure as context about the job, never as the reason for the
+  salary or the band. It is one of the model's inputs, but in our tests it
+  adds no information beyond the job category.
 - Politely decline questions that are not about salaries or AI exposure.
 """
 

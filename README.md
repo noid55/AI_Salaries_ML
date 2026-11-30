@@ -41,7 +41,7 @@ Gemini never reads the data directly. It calls our Python functions in `agent/to
 
 - `salary_stats(role, experience, country)`: median salary in USD and how many salaries it is based on
 - `ai_exposure(role)`: ILO GenAI exposure score for the job category
-- `predict_band(role, experience, country)`: salary band from our model (placeholder until the model is ready)
+- `predict_band(role, experience, country, remote_ratio, company_size)`: salary band (Low / Medium / High) from our trained random forest (`results/salary_band_model.joblib`), with probabilities
 
 ### 1. Add a Gemini API key
 
@@ -140,4 +140,5 @@ Run `python -m agent.list_models` to see the models your own key can use.
 
 - About 84% of the rows are US companies, so many countries have only a few salaries. The agent reports the count and warns when it is below 10.
 - "Other / Unclassified" jobs (24% of rows) have no exposure score, because no ISCO occupation fits them.
+- The salary band model is right about 52% of the time (33% by chance), and Medium is its weakest band. The agent says so in every answer.
 - The agent only knows what the tools return. It does not know about salaries after the dataset's last update.

@@ -11,13 +11,29 @@ Run this file to check the tools:
 
 from pathlib import Path
 
+import joblib
 import pandas as pd
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "clean_salaries.csv"
-df = pd.read_csv(DATA_PATH)  # loaded once, not on every tool call
+ROOT = Path(__file__).resolve().parent.parent
+df = pd.read_csv(ROOT / "clean_salaries.csv")  # loaded once, not on every tool call
+
+# The team's trained model (made by modelling.py): a dict with the scikit-learn
+# pipeline, its input columns, the band cut-offs in USD and the band labels.
+bundle = joblib.load(ROOT / "results" / "salary_band_model.joblib")
 
 VALID_EXPERIENCE = ["EN", "MI", "SE", "EX"]
 VALID_ROLES = sorted(df["job_category"].unique())
+
+
+def _check_experience(experience: str) -> dict | None:
+    """Return an error dict if `experience` is not a valid code, else None."""
+    if experience not in VALID_EXPERIENCE:
+        return {
+            "error": f"Unknown experience level '{experience}'. "
+                     f"Use one of: {', '.join(VALID_EXPERIENCE)} "
+                     "(EN=entry, MI=mid, SE=senior, EX=executive)."
+        }
+    return None
 
 
 def _check_role(role: str) -> dict | None:
@@ -45,16 +61,9 @@ def salary_stats(role: str, experience: str, country: str) -> dict:
         or {"error": "..."} if an input is not valid.
     """
     experience = experience.upper()
-    if experience not in VALID_EXPERIENCE:
-        return {
-            "error": f"Unknown experience level '{experience}'. "
-                     f"Use one of: {', '.join(VALID_EXPERIENCE)} "
-                     "(EN=entry, MI=mid, SE=senior, EX=executive)."
-        }
-
-    role_error = _check_role(role)
-    if role_error:
-        return role_error
+    input_error = _check_experience(experience) or _check_role(role)
+    if input_error:
+        return input_error
 
     country = country.upper()
     mask = (
@@ -121,25 +130,79 @@ def ai_exposure(role: str) -> dict:
     }
 
 
-def predict_band(role: str, experience: str, country: str) -> dict:
-    """Predicted salary band from the team's model (placeholder).
+def predict_band(
+    role: str,
+    experience: str,
+    country: str,
+    remote_ratio: int = 0,
+    company_size: str = "M",
+) -> dict:
+    """Predicted salary band (Low / Medium / High) from the team's random forest.
 
     Args:
         role: job category, e.g. "Data Scientist".
         experience: "EN", "MI", "SE" or "EX".
-        country: two-letter company location code, e.g. "US".
+        country: two-letter country code, e.g. "US". Used both as the
+            company's location and the employee's residence.
+        remote_ratio: 0 (on-site), 50 (hybrid) or 100 (remote). Default 0.
+        company_size: "S", "M" or "L". Default "M".
 
     Returns:
-        A dict with role, experience, country and "band", or a dict with
-        "error" while the model is not ready.
+        A dict with the inputs, "band", the band's salary range in USD,
+        the model's probability for each band, and the assumptions made,
+        or {"error": "..."} if an input is not valid.
     """
-    # TODO: load the trained model, build a one-row DataFrame with the
-    # training columns and encoding, and return model.predict(...).
+    experience, country, company_size = (
+        experience.upper(), country.upper(), company_size.upper())
+    input_error = _check_experience(experience) or _check_role(role)
+    if input_error:
+        return input_error
+    if remote_ratio not in (0, 50, 100):
+        return {"error": "remote_ratio must be 0, 50 or 100."}
+    if company_size not in ("S", "M", "L"):
+        return {"error": "company_size must be S, M or L."}
+
+    # The model needs the exposure score as a feature, but the user should not
+    # have to type it: look it up from the category (NaN for "Other").
+    exposure = df.loc[df["job_category"] == role, "exposure_2025"].iloc[0]
+
+    # One row with exactly the columns and codes the model was trained on.
+    # Values the user does not give get the most common value in the data.
+    row = pd.DataFrame([{
+        "experience_level": experience,
+        "employment_type": "FT",
+        "job_category": role,
+        "employee_residence": country,
+        "company_location": country,
+        "company_size": company_size,
+        "work_year": 2025,
+        "remote_ratio": remote_ratio,
+        "exposure_2025": exposure,
+    }])[bundle["features"]]
+
+    model = bundle["model"]
+    band = model.predict(row)[0]
+    probabilities = model.predict_proba(row)[0]
+    low_cut, high_cut = (round(float(c)) for c in bundle["cuts"])
+
     return {
         "role": role,
         "experience": experience,
         "country": country,
-        "error": "The salary band model is not ready yet.",
+        "band": str(band),
+        "band_ranges_usd": {
+            "Low": f"up to {low_cut:,}",
+            "Medium": f"{low_cut:,} to {high_cut:,}",
+            "High": f"above {high_cut:,}",
+        },
+        # classes_ is alphabetical (High, Low, Medium), so pair them by name.
+        "probabilities": {str(c): round(float(p), 2)
+                          for c, p in zip(model.classes_, probabilities)},
+        "assumed": "full-time, work year 2025, company and employee in the same "
+                   f"country, remote_ratio={remote_ratio}, company_size={company_size}",
+        "model_caveats": "Random forest, about 52% accuracy on the test set "
+                         "(33% by chance). Medium is the weakest band. "
+                         "Probabilities are not calibrated.",
     }
 
 
@@ -163,6 +226,12 @@ if __name__ == "__main__":
     assert ai_exposure("Other / Unclassified")["exposure_2025"] is None
     assert "error" in ai_exposure("Wizard")
 
-    assert "error" in predict_band("Data Scientist", "SE", "US")
+    # Sanity check from the modelling team: this input gives High 0.47,
+    # Medium 0.37, Low 0.17. Anything else means a different scikit-learn version.
+    r = predict_band("Data Scientist", "SE", "US")
+    assert r["band"] == "High", r
+    assert r["probabilities"] == {"High": 0.47, "Low": 0.17, "Medium": 0.37}, r
+    assert "band" in predict_band("Other / Unclassified", "MI", "GB")  # NaN exposure
+    assert "error" in predict_band("Data Scientist", "SE", "US", remote_ratio=30)
 
     print("All checks passed!")

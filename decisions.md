@@ -1,4 +1,4 @@
-                               # Decision log
+# Decision log
 
 Format: what we found, what we decided, why. Add new entries at the bottom of each section.
 
@@ -21,7 +21,7 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Decision: add a keyword fallback (e.g. "computer vision", "mlops", "architect", "analyst") for titles with no exact match. "Other" is now 24.0% of rows.
 - Decision: 11 titles were listed under more than one real category, and the last one in the dictionary won silently. We now resolve them explicitly in `OVERRIDES`. Each override keeps the category that was already winning, so numbers did not change.
 - Decision: generic titles ("Engineer", "Manager", "Product Manager", "Associate", "Consultant") stay in "Other". They are ambiguous, and guessing would add noise.
-- Open: "NLP" (19 rows) and "Database & Network Engineer" (93 rows) are very small classes. Consider merging them into larger categories before modelling.
+- Decision: merge NLP and Computer Vision into ML Engineer, and Database & Network Engineer into DevOps & Infrastructure Engineer, because classes of 19, 142 and 93 rows are too small to learn from. The original is kept as `job_category_detailed`. Side effect: merged database/network rows now use ISCO 2522 (exposure 0.57) instead of 2529 (0.49).
 
 ## 4. AI exposure data
 - Source: ILO GenAI exposure scores (Gmyrek et al., 2025).
@@ -42,11 +42,22 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Caveat: ISCO-08 has no "data scientist" or "ML engineer" occupation, so these are judgement calls (least certain: Data Analyst, Data Engineer, Research Scientist, AI Architect).
 - Why category-level and not title-level: fast, explainable, and the categories are needed as a model feature anyway. Title-level mapping would only help the generic "Other" titles ("Engineer", "Manager", "Associate" = 53% of "Other" rows), which no ISCO code fits.
 - Possible later improvement: title-level overrides for mappable "Other" titles, with category-level as fallback.
-- Result: 24% of rows ("Other / Unclassified") have no exposure score. OPEN: keep with a missing-value flag, impute median plus flag, or drop for the exposure analysis?
+- Result: 24% of rows ("Other / Unclassified") have no exposure score. ~~OPEN: keep with a missing-value flag, impute median plus flag, or drop for the exposure analysis?~~ Decided in §7: keep them, with the median plus a missing flag.
 - Limitation: exposure takes only 6 distinct values (0.44 to 0.57), because every category is a tech job. It is therefore almost redundant with `job_category`, and the effect of exposure on salary may look small. We will report this as a finding about the narrow exposure range within AI/data jobs, not as a pipeline bug.
-- OPEN: is exposure a model feature or something the agent explains afterwards, given the point above?
+- ~~OPEN: is exposure a model feature or something the agent explains afterwards, given the point above?~~ Decided in §7: it is a model feature.
 
-## 7. AI agent
+## 7. Modelling (`modelling.py`, PR #1)
+- Decision: the main task is **classification** of salary band (Low / Medium / High). Why: the exam requires a confusion matrix, and a band is easier to explain to someone looking at AI jobs than a dollar estimate. Regression stays optional.
+- Decision: the bands are terciles of `salary_in_usd`, computed on the **training set only** (cut-offs at 110,000 and 170,805 USD). Why: equal-sized classes make the baseline 33%, so accuracy is easy to read. Computing the cut-offs after the split keeps test salaries out of the target definition.
+- Decision: **keep outliers.** Why: with rank-based bands, an extreme salary is simply "High" and can't pull the model. `salary_outlier_flag` is not used as a feature, because it is computed from the salary (that would be leakage).
+- Decision: **AI exposure is a model feature.** The 24% "Other" rows without a score are kept. Their missing value is filled with the training median, and a missing-indicator column is added. This happens inside the scikit-learn `Pipeline`, fitted on training data only.
+- Decision: random 80/20 split, seed 42. Limitation: the split mixes 2020–2025, so it doesn't test how well we predict future years.
+- Result: baseline accuracy 0.332, logistic regression 0.515, random forest (`min_samples_leaf=20`) 0.516. In the ablation, removing exposure changes nothing, because exposure is a lookup of job category.
+- Review note: the final forest was chosen by comparing models on the test set, which makes its score slightly optimistic. The gap to logistic regression is within noise. To do: write down why we use the forest (it gives feature importance, and the agent uses it), or choose `min_samples_leaf` with `cross_val_score` on the training data.
+- Review note (OPEN): the keyword fallback in `Wash_data.py` maps the one-word titles "Analyst" (2,783 rows) to Data Analyst and "Architect" (543 rows) to AI Architect. That conflicts with the rule in §3 that generic titles stay in "Other". Without these two rules, "Other" would be about 28.6% instead of 24.0%. Options: keep them and write down why (in an AI/data salary survey, "Analyst" most likely means data analyst), or drop them and rerun `Pipeline.py` and `modelling.py`.
+- Reproducibility: `requirements.txt` pins `scikit-learn==1.9.1`, because the saved model (`results/salary_band_model.joblib`) only loads reliably with that version. Checked 30 Nov: a fresh environment reproduces every number, and `Pipeline.py` rebuilds the same `clean_salaries.csv`.
+
+## 8. AI agent
 - Decision (Eirik, 30 Nov): the agent uses Google Gemini through its free API key, with tool calling.
 - Why: free and reliable is what the checklist asks for, and tool calling lets the LLM fetch real numbers from our data instead of making them up.
 - How it works: the LLM never reads the CSV. It chooses which Python function to call (`agent/tools.py`), we run it, and the result goes back to the LLM, which writes the answer.
@@ -57,8 +68,11 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Built (30 Nov): `agent/agent.py` creates a Gemini chat with the three tools and a system prompt. The SDK's automatic function calling runs the tools for us. The tool calls are printed, so the demo shows where each number comes from.
 - Draft system prompt rules: every number from a tool; map plain words to our codes (Norway -> NO, senior -> SE); retry on tool errors; always state the row count and warn when the median rests on fewer than 10 salaries; decline off-topic questions. Temperature 0.2 for consistent answers. The threshold of 10 is a judgement call, open for the team.
 - API key: read from a local `.env` file (in `.gitignore`); `.env.example` shows the format. The key never goes into git or the zip.
+- Connected (1 Dec): `predict_band` now uses the team's model (`results/salary_band_model.joblib`, see §7). The user gives job, experience and country (optionally remote ratio and company size). The exposure score is looked up from the category, and the remaining features get the most common value in the data (full-time, 2025, same country for company and employee, company size M). The tool returns the band, its USD range, the class probabilities, the assumptions and the model's caveats. Sanity check from A reproduced exactly (High 0.47 / Medium 0.37 / Low 0.17).
+- Decision: the system prompt tells the agent to state the 52% accuracy and to present AI exposure as context, never as the reason for the salary, because the ablation in §7 shows exposure adds nothing beyond job category.
 
 ## Open team questions
-- Classification (salary band) or regression, or both? (Checklist suggests classification as the main task.)
-- Is AI exposure a model feature, or only something the agent explains afterwards?
-- ~~Which LLM tool for the agent?~~ Decided: Gemini, free API key (see section 7).
+- ~~Classification (salary band) or regression, or both?~~ Decided in §7: classification.
+- ~~Is AI exposure a model feature, or only something the agent explains afterwards?~~ Decided in §7: it is a model feature.
+- Keep or drop the keyword rules for "Analyst" and "Architect"? (§7)
+- ~~Which LLM tool for the agent?~~ Decided: Gemini, free API key (see §8).
