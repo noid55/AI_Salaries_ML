@@ -1,0 +1,12 @@
+# Python 3.14. Install with: pip install -r requirements.txt
+# scikit-learn must match the version that saved results/salary_band_model.joblib
+scikit-learn==1.9.1
+joblib==1.6.0
+pandas==3.0.6
+numpy==2.5.4
+matplotlib==3.11.2
+seaborn==0.13.2
+openpyxl==3.1.5
+# Agent
+google-genai==3.6.1
+python-dotenv==1.2.4
