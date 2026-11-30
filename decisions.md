@@ -46,7 +46,16 @@ Format: what we found, what we decided, why. Add new entries at the bottom of ea
 - Limitation: exposure takes only 6 distinct values (0.44 to 0.57), because every category is a tech job. It is therefore almost redundant with `job_category`, and the effect of exposure on salary may look small. We will report this as a finding about the narrow exposure range within AI/data jobs, not as a pipeline bug.
 - OPEN: is exposure a model feature or something the agent explains afterwards, given the point above?
 
+## 7. AI agent
+- Decision (Eirik, 30 Nov): the agent uses Google Gemini through its free API key, with tool calling.
+- Why: free and reliable is what the checklist asks for, and tool calling lets the LLM fetch real numbers from our data instead of making them up.
+- How it works: the LLM never reads the CSV. It chooses which Python function to call (`agent/tools.py`), we run it, and the result goes back to the LLM, which writes the answer.
+- Tools: `salary_stats(role, experience, country)` returns median `salary_in_usd` and row count; `ai_exposure(role)` returns `exposure_2025`; `predict_band(...)` is a placeholder until the team's model exists.
+- Proposed purpose (not final): "Given a job, experience level and country, give the salary band and explain why, including how exposed the job is to AI."
+- Design choice: tools return the row count with every median, so the agent can warn about tiny samples (e.g. Senior Data Scientist in Norway has only 1 row, while the US has 3,434).
+- OPEN: filter country on `company_location` (where the company is) or `employee_residence` (where the person lives)?
+
 ## Open team questions
 - Classification (salary band) or regression, or both? (Checklist suggests classification as the main task.)
 - Is AI exposure a model feature, or only something the agent explains afterwards?
-- Which LLM tool for the agent, and does anyone already have a free API key?
+- ~~Which LLM tool for the agent?~~ Decided: Gemini, free API key (see section 7).

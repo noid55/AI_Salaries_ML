@@ -19,7 +19,7 @@
 | 1. Delivery and admin | 0 | 0 | 5 (+1 to check) |
 | 2. Data and cleaning | 6 | 3 | 1 |
 | 3. Models and evaluation | 0 | 0 | 8 |
-| 4. GenAI / agent | 0 | 0 | 7 |
+| 4. GenAI / agent | 1 | 0 | 6 |
 | 5. Notebooks and code | 2 | 1 | 2 |
 | 6. Report | 0 | 1 | 3 + sections |
 | 7. Presentation | 0 | 0 | 3 |
@@ -113,7 +113,8 @@ The instructions require a confusion matrix, which only makes sense for classifi
 **Status (Mon 30 Nov): nothing in the repo yet.** The tool choice is still an open team question in `decisions.md`.
 
 - [ ] ❌ Decide what the agent does. Example that fits our data: *"Given a job, experience level and country, predict the salary band and explain in plain language why, including how exposed this job is to AI."* 🎤 👤 B
-- [ ] ❌ Pick a tool: an LLM API (Gemini, OpenAI), Hugging Face, LangChain, or a local model with Ollama. Free and reliable beats fancy. 👤 B
+- [x] ❌ Pick a tool: an LLM API (Gemini, OpenAI), Hugging Face, LangChain, or a local model with Ollama. Free and reliable beats fancy. 👤 B
+  - **Status:** Gemini (free API key) with tool calling. Tool skeletons in `agent/tools.py` on the `agent` branch.
 - [ ] ❌ **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
 - [ ] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
 - [ ] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
@@ -197,6 +198,6 @@ The instructions require a confusion matrix, which only makes sense for classifi
 1. Classification, regression, or both? (See section 3.) **Still open, and it blocks all model work. Settle it first.**
 2. ~~Keep or change the duplicate rule?~~ **Decided:** drop exact duplicates (`decisions.md` §2).
 3. Is AI exposure a feature in the model, or something the agent explains afterwards? (A feature makes the "AI impact" story stronger.) **Still open.** The join is done, so it can be a feature. Also decide what to do with the 24% of rows that have no score.
-4. Which LLM tool for the agent, and does anyone already have a free API key working? **Still open.**
+4. Which LLM tool for the agent, and does anyone already have a free API key working? **Decided: Gemini, free API key (Eirik).**
 5. *(new)* Outliers: drop, cap or keep for the model?
 6. *(new)* Merge the tiny categories (NLP, Database & Network) before modelling?

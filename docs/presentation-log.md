@@ -54,3 +54,17 @@
 - **What:** If we choose classification, salary has to be cut into bands, for example low / medium / high by quantiles or by fixed USD limits. The rule isn't in the code yet.
 - **Why it matters for the slides:** the binning rule defines what "correct" means in the confusion matrix and what accuracy measures. Expect the question "why these bands?". Update this entry with the chosen rule, the cut-off values and the class sizes once it's decided.
 - **Source:** to be added (model notebook)
+
+### 2026-11-30: Agent design: Gemini with tool calling over our data
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** The agent uses Gemini (free API key) with tool calling. The LLM can't see the CSV; it calls our Python tools in `agent/tools.py`: `salary_stats` (median salary in USD and row count for job category + experience + country), `ai_exposure` (ILO score), and later `predict_band` (the team's model). Proposed question it answers: "Given a job, experience level and country, give the salary band and explain why, including AI exposure."
+- **Why it matters for the slides:** this is how we meet "must use our model output or our data, not just chat". Good demo point: the tools return the row count, so the agent can warn that Senior Data Scientist in Norway is based on 1 row, versus 3,434 rows in the US. Expect the question "how do you stop the LLM from inventing numbers?" Answer: every number comes from a tool call on our data.
+- **Source:** `agent/tools.py`, `decisions.md` §7
+
+### 2026-11-30: Agent tools return errors instead of crashing
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** For bad input (e.g. experience "senior" instead of "SE", or an unknown job category), the tools return an `{"error": ...}` dict listing the valid values instead of raising an exception. Gemini reads the error and retries with a valid value.
+- **Why it matters for the slides:** a robustness point and a demo example: ask in plain words ("senior data scientist in Norway") and show the agent mapping it to our codes. Prepares us for "what happens if the user types something unexpected?"
+- **Source:** `agent/tools.py` (`salary_stats`, `ai_exposure`)
