@@ -5,6 +5,29 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import os
 
+OTHER = "Other / Unclassified"
+
+# (substring, category): checked in order, first hit wins. Only used when the exact match fails.
+KEYWORD_RULES = [
+    ("computer vision", "Computer Vision"),
+    ("machine vision", "Computer Vision"),
+    ("nlp", "NLP"),
+    ("natural language", "NLP"),
+    ("mlops", "ML Engineer"),
+    ("machine learning", "ML Engineer"),
+    ("data engineer", "Data Engineer"),
+    ("data scientist", "Data Scientist"),
+    ("data analyst", "Data Analyst"),
+    ("architect", "AI Architect"),
+    ("analyst", "Data Analyst"),
+]
+
+def keyword_category(title):
+    for keyword, category in KEYWORD_RULES:
+        if keyword in title:
+            return category
+    return None
+
 FIXES = {
     "Data Analist": "Data Analyst",
     "Cientista de Dados": "Data Scientist",
@@ -538,22 +561,34 @@ for group in [role_family_rules]:
             CATEGORIES[title] = category
 
 
+# Titles listed under more than one real category: our explicit decision for each
+OVERRIDES = {
+    "business intelligence manager": "Analytics Manager",
+    "head of business intelligence": "Analytics Manager",
+    "director of business intelligence": "Analytics Manager",
+    "data analytics lead": "Analytics Manager",
+    "data analytics team lead": "Analytics Manager",
+    "cloud database engineer": "Database & Network Engineer",
+    "database engineer": "Database & Network Engineer",
+    "ai machine learning engineer": "AI Engineer",
+    "software architect": "Software Engineer",
+    "cloud developer": "DevOps & Infrastructure Engineer",
+    "cloud database administrator": "Database & Network Engineer",
+}
+CATEGORIES.update(OVERRIDES)
+
+# I set each override to the category that was already winning, so the numbers don't change.
+#The difference is that the choice is now written down, and you can change any line you disagree with.
+
+
 def _wash_job_titles(df):
     out = df.copy()
-
     out["job_title_clean"] = out["job_title"].replace(FIXES)
+    normalized = out["job_title_clean"].str.strip().str.lower()
 
-    normalized_titles = (
-        out["job_title_clean"]
-        .str.strip()
-        .str.lower()
-    )
-
-    out["job_category"] = normalized_titles.map(CATEGORIES)
-
-    out["job_category"] = out["job_category"].fillna(
-        "Other / Unclassified"
-    )
+    category = normalized.map(CATEGORIES)                          # 1. exact match
+    category = category.fillna(normalized.map(keyword_category))   # 2. keyword fallback
+    out["job_category"] = category.fillna(OTHER)                   # 3. otherwise Other
     return out
 
 
