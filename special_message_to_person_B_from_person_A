@@ -1,0 +1,60 @@
+Hi B, the model is ready for the agent.
+
+FILE: results/salary_band_model.joblib (3 MB, in the repo; run modelling.py to regenerate it).
+It holds a dict with: model (a scikit-learn Pipeline: preprocessing + random forest),
+features (the 9 input columns, in order), cuts (band limits in USD), labels.
+
+LOAD AND PREDICT
+    import joblib, pandas as pd
+    bundle = joblib.load("results/salary_band_model.joblib")
+    model, features, cuts = bundle["model"], bundle["features"], bundle["cuts"]
+
+    row = pd.DataFrame([{
+        "experience_level": "SE", "employment_type": "FT",
+        "job_category": "Data Scientist",
+        "employee_residence": "US", "company_location": "US",
+        "company_size": "M", "work_year": 2025, "remote_ratio": 0,
+        "exposure_2025": 0.56,
+    }])[features]
+    band = model.predict(row)[0]
+    probs = dict(zip(model.classes_, model.predict_proba(row)[0].round(2)))
+
+SANITY CHECK: this input should give High, with probabilities
+High 0.47, Medium 0.37, Low 0.17. If you get something else, your
+scikit-learn version differs (see below).
+
+INPUT VALUES (exact codes, not the readable labels)
+- experience_level: EN, MI, SE, EX
+- employment_type: FT, PT, CT, FL
+- job_category: one of the 11 categories in clean_salaries.csv
+  (Data Analyst, Data Engineer, Data Scientist, Software Engineer,
+  Research Scientist, ML Engineer, AI Architect, DevOps & Infrastructure
+  Engineer, AI Engineer, Analytics Manager, Other / Unclassified)
+- employee_residence, company_location: 2-letter country codes (US, GB, CA, ...)
+- company_size: S, M, L
+- work_year: e.g. 2025; remote_ratio: 0, 50 or 100
+- exposure_2025: the user should NOT type this. Look it up from the category:
+    lookup = pd.read_csv("clean_salaries.csv").groupby("job_category")[
+        ["occupation_title", "exposure_2025"]].first()
+  "Other / Unclassified" has no score; pass float("nan") (the model handles it).
+
+OUTPUT: a band plus probabilities. Use model.classes_ for the order (it is
+alphabetical: High, Low, Medium). Bands: Low = up to 110,000 USD,
+Medium = 110,000 to 170,805, High = above 170,805 (cuts in the bundle).
+
+WHAT THE AGENT MUST BE HONEST ABOUT
+- Accuracy is about 52% (chance is 33%). Medium is the weakest band:
+  only about a third of true Medium cases are found, and 46% are predicted High.
+- Probabilities come from a random forest and are not calibrated.
+- 84% of the training rows are US companies; salaries are self-reported.
+- Do NOT say that high AI exposure causes or explains the salary. In our
+  ablation, exposure adds no predictive information beyond job category.
+  The agent can report the ILO exposure score as context about the job
+  (occupation_title and score), not as the reason for the prediction.
+
+SETUP
+- Pickled models only load reliably with the same scikit-learn version.
+  Add the same version A uses (1.9.1) to requirements.txt (A: pip show scikit-learn),
+  plus pandas and joblib.
+- You don't need to import modelling.py; the file only uses scikit-learn classes.
+- Don't put an API key in the zip; explain in the README how to add one.
