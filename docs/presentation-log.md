@@ -55,6 +55,48 @@
 - **Why it matters for the slides:** the binning rule defines what "correct" means in the confusion matrix and what accuracy measures. Expect the question "why these bands?". Update this entry with the chosen rule, the cut-off values and the class sizes once it's decided.
 - **Source:** to be added (model notebook)
 
+### 2026-11-30: Agent design: Gemini with tool calling over our data
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** The agent uses Gemini (free API key) with tool calling. The LLM can't see the CSV; it calls our Python tools in `agent/tools.py`: `salary_stats` (median salary in USD and row count for job category + experience + country), `ai_exposure` (ILO score), and later `predict_band` (the team's model). Proposed question it answers: "Given a job, experience level and country, give the salary band and explain why, including AI exposure."
+- **Why it matters for the slides:** this is how we meet "must use our model output or our data, not just chat". Good demo point: the tools return the row count, so the agent can warn that Senior Data Scientist in Norway is based on 1 row, versus 3,434 rows in the US. Expect the question "how do you stop the LLM from inventing numbers?" Answer: every number comes from a tool call on our data.
+- **Source:** `agent/tools.py`, `decisions.md` §8
+
+### 2026-11-30: Agent tools return errors instead of crashing
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** For bad input (e.g. experience "senior" instead of "SE", or an unknown job category), the tools return an `{"error": ...}` dict listing the valid values instead of raising an exception. Gemini reads the error and retries with a valid value.
+- **Why it matters for the slides:** a robustness point and a demo example: ask in plain words ("senior data scientist in Norway") and show the agent mapping it to our codes. Prepares us for "what happens if the user types something unexpected?"
+- **Source:** `agent/tools.py` (`salary_stats`, `ai_exposure`)
+
+### 2026-11-30: Agent loop and system prompt (first version)
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** `agent/agent.py` connects Gemini to our tools. The system prompt says: take every number from the tools, map plain words to our codes, always state how many salaries the median is based on, warn under 10, and decline off-topic questions. Each tool call is printed (e.g. `[tool] salary_stats({'role': 'Data Scientist', 'experience': 'SE', 'country': 'NO'})`).
+- **Why it matters for the slides:** the printed tool calls make a strong demo/screenshot: they show the answer is grounded in our data, not invented. Expect "how did you design the prompt?" and "what if the user asks something off-topic?"
+- **Source:** `agent/agent.py` (`SYSTEM_PROMPT`, `ask`), `decisions.md` §8
+
+### 2026-11-30: First working agent run (demo example)
+- **Who:** Eirik
+- **Slide section:** GenAI / Limitations
+- **What:** Asked "What does a senior data scientist earn in Norway?". The agent called `salary_stats(Data Scientist, SE, NO)`, `ai_exposure(Data Scientist)` and `predict_band(...)`, then answered: median $76,508 based on **1** salary, with a warning that fewer than 10 records makes it uncertain; exposure 0.56 (ILO 2025, mapped to "Mathematicians, Actuaries and Statisticians"); band model not ready yet. Follow-up "And in the US?" kept the context: $167,500 from 3,434 records.
+- **Why it matters for the slides:** a ready-made demo dialogue and screenshot: the agent translated plain words into our codes, used only our data, and flagged the thin Norwegian sample itself. Also a limitation: the data is 84% US companies, so most other countries have very few rows. Model note: `gemini-3.8-flash` returned 503 (overloaded), so we use `gemini-3.5-flash`.
+- **Source:** `agent/agent.py`, run on 30 Nov
+
+### 2026-11-30: Agent recovered from its own wrong argument (demo example)
+- **Who:** Eirik
+- **Slide section:** GenAI
+- **What:** For "What does a senior ML engineer earn in Germany?" Gemini first called the tools with role "Machine Learning Engineer". The tools returned an error listing the valid categories, and Gemini called them again with "ML Engineer" and answered correctly.
+- **Why it matters for the slides:** live proof that returning error dicts (instead of crashing) lets the agent correct itself. Good screenshot: the printed tool calls show both attempts.
+- **Source:** `agent/tools.py` (`_check_role`), run on 30 Nov
+
+### 2026-11-30: Free-tier quota limits the agent (about 20 requests per model per day)
+- **Who:** Eirik
+- **Slide section:** Limitations
+- **What:** After a few test runs, Gemini returned 429 RESOURCE_EXHAUSTED: the free tier allows 20 requests per model per day. One question costs 2 to 3 requests (tool call round trip, plus a retry if a tool returns an error), so roughly 7 to 10 questions per model per day.
+- **Why it matters for the slides:** an honest limitation of a free LLM API, and a risk for the live demo. Mitigation: switch to another model (the limit is per model), keep a backup key, and record a fallback demo video.
+- **Source:** error output 30 Nov, README troubleshooting
+
 ### 2026-11-30: First model results (baseline vs logistic regression vs random forest)
 - **Who:** Person A
 - **Slide section:** Results
@@ -110,3 +152,31 @@
 - **What:** Ran `Pipeline.py` and `modelling.py` in a fresh environment with `requirements.txt` (scikit-learn 1.9.1). The clean CSV and every model number came out exactly the same, and `modelling.py` runs in about 40 seconds. No leakage found: duplicates are dropped before the split, the band cut-offs and preprocessing are learned on training data only, and the salary columns are blocked from the features. Two weak spots: (1) the keyword fallback maps the one-word titles "Analyst" (2,783 rows) and "Architect" (543 rows) to Data Analyst and AI Architect, although generic titles are supposed to stay in "Other". Without them, "Other" would be about 28.6%, not 24.0%. (2) The final forest was chosen on the test set, and it ties with logistic regression.
 - **Why it matters for the slides:** we now have checked answers to "is it reproducible?" and "how did you avoid leakage?". Prepare for "how do you know a plain 'Architect' is an AI architect?" (the 56% → 24% slide) and "why the forest and not logistic regression?".
 - **Source:** PR #1 review comment, `decisions.md` §7
+
+### 2026-12-01: Agent connected to the trained model
+- **Who:** Eirik (model by A)
+- **Slide section:** GenAI / Results
+- **What:** `predict_band` now loads `results/salary_band_model.joblib` and predicts Low / Medium / High. Live run, "senior data scientist working remotely in the US": the agent called `predict_band` (with remote_ratio=100), `salary_stats` and `ai_exposure`, and answered **High** (46% High, 39% Medium, 15% Low), stated the assumptions and the 52% accuracy, gave the median $167,500 from 3,434 salaries as a benchmark, and presented exposure 0.56 as context only.
+- **Why it matters for the slides:** this closes the loop data → model → agent, which is what the GenAI part is graded on. Good question to prepare: the median ($167,500) is in the Medium range, but the model says High. Answer: the model is uncertain between those two (46% vs 39%), and Medium is its weakest band, which is exactly why the agent shows probabilities and accuracy.
+- **Source:** `agent/tools.py` (`predict_band`), `agent/agent.py` (`SYSTEM_PROMPT`), `decisions.md` §8
+
+### 2026-12-01: One notebook that runs the whole project
+- **Who:** Eirik (built from A's `Pipeline.py` and `modelling.py`)
+- **Slide section:** Pipeline
+- **What:** `AI_Salaries_ML.ipynb` runs everything top to bottom on a fresh kernel in about 40 seconds: load → explore (2 figures) → clean → exposure join → bands → models (Table 1) → confusion matrix and feature importance (Figures 3–6) → ablation (Table 2) → agent. It checks that it rebuilds `clean_salaries.csv` exactly and reproduces every number in `results/` (e.g. tuned forest 0.516 accuracy, baseline 0.332). The agent section runs the tools without a key, and skips the LLM call cleanly if there is no key or Gemini is busy.
+- **Why it matters for the slides:** this is the "end to end" requirement and the source for the pipeline diagram (fetch → clean → categorise → exposure join → model → agent). The safe-skip design means the examiners can run it without our API key.
+- **Source:** `AI_Salaries_ML.ipynb`
+
+### 2026-12-01: Agent switches model automatically on 503 / 429
+- **Who:** Eirik
+- **Slide section:** GenAI / Limitations
+- **What:** The agent now tries five free Gemini models in order (`MODELS` in `agent/agent.py`). If one is overloaded (503) or out of daily quota (429), it moves to the next and keeps the conversation. Tested: simulated failures on the first two models, then real 429s on two more, and it switched each time; only when the last model also fails does it stop with the error.
+- **Why it matters for the slides:** the free tier is unreliable (we hit both errors on 30 Nov), and this makes the live demo much safer. Answers "what if the API fails during the demo?". Still keep the recorded fallback video.
+- **Source:** `agent/agent.py` (`MODELS`, `SalaryChat`, `ask`)
+
+### 2026-12-01: Table 1 and Table 2 use different forests (ablation note)
+- **Who:** Eirik (found in the PR #2 review)
+- **Slide section:** Results
+- **What:** The ablation (Table 2) retrains a random forest with default settings, so its "Full model" row is 0.511 accuracy, while the tuned forest in Table 1 (`min_samples_leaf=20`, the saved model) is 0.516. Notebook section 9 and `decisions.md` §7 now say this.
+- **Why it matters for the slides:** an examiner comparing the two tables will ask why "Full model" is lower than the best model. Answer: the ablation compares rows with each other using the same model each time, so the conclusion (exposure adds nothing beyond job category) holds; the 0.005 gap is just the tuning. Related question from PR 1: the tuned forest (0.516) and logistic regression (0.515) are a tie on the test set.
+- **Source:** `AI_Salaries_ML.ipynb` section 9, `modelling.py` NOTE in section 9, `decisions.md` §7

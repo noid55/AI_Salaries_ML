@@ -19,7 +19,7 @@
 | 1. Delivery and admin | 0 | 0 | 5 (+1 to check) |
 | 2. Data and cleaning | 8 | 2 | 0 |
 | 3. Models and evaluation | 7 | 2 | 0 (+1 not needed) |
-| 4. GenAI / agent | 0 | 0 | 7 |
+| 4. GenAI / agent | 3 | 0 | 4 |
 | 5. Notebooks and code | 3 | 1 | 1 |
 | 6. Report | 0 | 1 | 3 + sections |
 | 7. Presentation | 0 | 0 | 3 |
@@ -120,21 +120,26 @@ The instructions require a confusion matrix, which only makes sense for classifi
 
 ## 4. GenAI / agent component (10%, plus part of the presentation)
 
-**Status (Mon 30 Nov): nothing in the repo yet.** The tool choice is still an open team question in `decisions.md`.
+**Status (Tue 1 Dec):** the agent works on the `agent` branch (`agent/`, see README). Gemini with tool calling, tested live.
 
 - [ ] ❌ Decide what the agent does. Example that fits our data: *"Given a job, experience level and country, predict the salary band and explain in plain language why, including how exposed this job is to AI."* 🎤 👤 B
-- [ ] ❌ Pick a tool: an LLM API (Gemini, OpenAI), Hugging Face, LangChain, or a local model with Ollama. Free and reliable beats fancy. 👤 B
-- [ ] ❌ **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
-- [ ] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
-- [ ] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
+- [x] ❌ Pick a tool: an LLM API (Gemini, OpenAI), Hugging Face, LangChain, or a local model with Ollama. Free and reliable beats fancy. 👤 B
+  - **Status:** Gemini (free API key) with tool calling. Tool skeletons in `agent/tools.py` on the `agent` branch.
+- [x] 🟡 **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
+  - **Status:** uses both: our data via `salary_stats`/`ai_exposure`, and the trained random forest via `predict_band` (connected 1 Dec, tested live).
+- [x] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
+  - **Status:** section 10 of `AI_Salaries_ML.ipynb` shows the tools and runs the agent (skips cleanly without a key or when Gemini is busy).
+- [x] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
+  - **Status:** key lives in `.env` (git-ignored), `.env.example` and README explain the setup.
 - [ ] ❌ Save a screenshot or sample dialogue for the report 👤 B
 - [ ] ❌ Record a short demo video as a fallback in case the live demo fails 🎤 👤 B
 
 ## 5. Notebooks and code (part of "technical integration", 10%)
 
-- [ ] 🟡 Runs **top to bottom** without errors on a fresh kernel. A notebook that only shows charts, or has loose snippets, counts as **incomplete**. 👤 A + B
-  - **Status: missing.** We have **no Jupyter notebook yet**, only `.py` scripts (`Pipeline.py`, `Wash_data.py`, `modelling.py`), and the exam asks for notebooks. `modelling.py` already uses `# %%` cells, so it converts easily. Remove `matplotlib.use("Agg")` when converting, or the figures won't show inline. Also, `Pipeline.py` §5 sits outside `if __name__ == "__main__"` but uses `clean_salary_df`, so it only works when run as a script. Moving it into a notebook removes that problem.
-- [ ] ❌ Separate sections for data preparation, modelling, evaluation and the agent 👤 A
+- [x] 🟡 Runs **top to bottom** without errors on a fresh kernel. A notebook that only shows charts, or has loose snippets, counts as **incomplete**. 👤 A + B
+  - **Status (1 Dec): done, needs a second person to try it.** `AI_Salaries_ML.ipynb` runs top to bottom on a fresh kernel in about 40 s and reproduces `clean_salaries.csv` and every number in `results/`. Earlier note: we had only `.py` scripts (`Pipeline.py`, `Wash_data.py`, `modelling.py`), and the exam asks for notebooks. `modelling.py` already uses `# %%` cells, so it converts easily. Remove `matplotlib.use("Agg")` when converting, or the figures won't show inline. Also, `Pipeline.py` §5 sits outside `if __name__ == "__main__"` but uses `clean_salary_df`, so it only works when run as a script. Moving it into a notebook removes that problem.
+- [x] ❌ Separate sections for data preparation, modelling, evaluation and the agent 👤 A
+  - **Status (1 Dec):** the notebook has 11 numbered sections: setup, load, explore, clean, exposure join, bands and features, models, evaluation, ablation, agent, conclusions (to be written).
   - **Status: partial for the data part.** `Pipeline.py` has numbered sections 1–8, and `Wash_data.py` splits cleaning into functions. Sections 3, 6, 7 and 8 are empty placeholders. There is no modelling, evaluation or agent section yet.
 - [x] ❌ States the Python version and main libraries (pandas, scikit-learn, etc.), for example with a `requirements.txt` 👤 B
   - **Status: done.** `requirements.txt` (UTF-8, Python 3.14) pins `scikit-learn==1.9.1`, which the saved model needs, plus the agent's libraries. I checked that `modelling.py` reproduces every number in a fresh environment. `README.md` is still just the title.
@@ -207,7 +212,7 @@ The instructions require a confusion matrix, which only makes sense for classifi
 1. ~~Classification, regression, or both?~~ **Decided:** classification of salary band (`decisions.md` §7).
 2. ~~Keep or change the duplicate rule?~~ **Decided:** drop exact duplicates (`decisions.md` §2).
 3. Is AI exposure a feature in the model, or something the agent explains afterwards? (A feature makes the "AI impact" story stronger.) **Decided:** it's a model feature. The 24% without a score get the median value plus a missing flag (`decisions.md` §7). The ablation shows it adds nothing beyond job category.
-4. Which LLM tool for the agent, and does anyone already have a free API key working? **Still open.**
+4. Which LLM tool for the agent, and does anyone already have a free API key working? **Decided:** Gemini, free API key (Eirik, `decisions.md` §8).
 5. ~~Outliers: drop, cap or keep for the model?~~ **Decided:** keep (`decisions.md` §7).
 6. ~~Merge the tiny categories (NLP, Database & Network) before modelling?~~ **Decided:** merged (`decisions.md` §3).
 7. *(new)* Keep or drop the keyword rules for the one-word titles "Analyst" and "Architect"? (`decisions.md` §7)
