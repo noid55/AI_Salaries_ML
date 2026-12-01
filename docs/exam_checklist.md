@@ -127,7 +127,8 @@ The instructions require a confusion matrix, which only makes sense for classifi
   - **Status:** Gemini (free API key) with tool calling. Tool skeletons in `agent/tools.py` on the `agent` branch.
 - [x] 🟡 **It must use our model output or our data**, not just chat. This is literally what it's graded on. 👤 B
   - **Status:** uses both: our data via `salary_stats`/`ai_exposure`, and the trained random forest via `predict_band` (connected 1 Dec, tested live).
-- [ ] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
+- [x] ❌ Make it work inside the notebook (or a small script the notebook calls), so the "end to end" requirement holds 👤 B
+  - **Status:** section 10 of `AI_Salaries_ML.ipynb` shows the tools and runs the agent (skips cleanly without a key or when Gemini is busy).
 - [x] ❌ Don't put an API key in the zip. Explain in the README how to add one. 👤 B
   - **Status:** key lives in `.env` (git-ignored), `.env.example` and README explain the setup.
 - [ ] ❌ Save a screenshot or sample dialogue for the report 👤 B
@@ -135,9 +136,10 @@ The instructions require a confusion matrix, which only makes sense for classifi
 
 ## 5. Notebooks and code (part of "technical integration", 10%)
 
-- [ ] 🟡 Runs **top to bottom** without errors on a fresh kernel. A notebook that only shows charts, or has loose snippets, counts as **incomplete**. 👤 A + B
-  - **Status: missing.** We have **no Jupyter notebook yet**, only `.py` scripts (`Pipeline.py`, `Wash_data.py`, `modelling.py`), and the exam asks for notebooks. `modelling.py` already uses `# %%` cells, so it converts easily. Remove `matplotlib.use("Agg")` when converting, or the figures won't show inline. Also, `Pipeline.py` §5 sits outside `if __name__ == "__main__"` but uses `clean_salary_df`, so it only works when run as a script. Moving it into a notebook removes that problem.
-- [ ] ❌ Separate sections for data preparation, modelling, evaluation and the agent 👤 A
+- [x] 🟡 Runs **top to bottom** without errors on a fresh kernel. A notebook that only shows charts, or has loose snippets, counts as **incomplete**. 👤 A + B
+  - **Status (1 Dec): done, needs a second person to try it.** `AI_Salaries_ML.ipynb` runs top to bottom on a fresh kernel in about 40 s and reproduces `clean_salaries.csv` and every number in `results/`. Earlier note: we had only `.py` scripts (`Pipeline.py`, `Wash_data.py`, `modelling.py`), and the exam asks for notebooks. `modelling.py` already uses `# %%` cells, so it converts easily. Remove `matplotlib.use("Agg")` when converting, or the figures won't show inline. Also, `Pipeline.py` §5 sits outside `if __name__ == "__main__"` but uses `clean_salary_df`, so it only works when run as a script. Moving it into a notebook removes that problem.
+- [x] ❌ Separate sections for data preparation, modelling, evaluation and the agent 👤 A
+  - **Status (1 Dec):** the notebook has 11 numbered sections: setup, load, explore, clean, exposure join, bands and features, models, evaluation, ablation, agent, conclusions (to be written).
   - **Status: partial for the data part.** `Pipeline.py` has numbered sections 1–8, and `Wash_data.py` splits cleaning into functions. Sections 3, 6, 7 and 8 are empty placeholders. There is no modelling, evaluation or agent section yet.
 - [x] ❌ States the Python version and main libraries (pandas, scikit-learn, etc.), for example with a `requirements.txt` 👤 B
   - **Status: done.** `requirements.txt` (UTF-8, Python 3.14) pins `scikit-learn==1.9.1`, which the saved model needs, plus the agent's libraries. I checked that `modelling.py` reproduces every number in a fresh environment. `README.md` is still just the title.

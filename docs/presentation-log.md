@@ -159,3 +159,10 @@
 - **What:** `predict_band` now loads `results/salary_band_model.joblib` and predicts Low / Medium / High. Live run, "senior data scientist working remotely in the US": the agent called `predict_band` (with remote_ratio=100), `salary_stats` and `ai_exposure`, and answered **High** (46% High, 39% Medium, 15% Low), stated the assumptions and the 52% accuracy, gave the median $167,500 from 3,434 salaries as a benchmark, and presented exposure 0.56 as context only.
 - **Why it matters for the slides:** this closes the loop data → model → agent, which is what the GenAI part is graded on. Good question to prepare: the median ($167,500) is in the Medium range, but the model says High. Answer: the model is uncertain between those two (46% vs 39%), and Medium is its weakest band, which is exactly why the agent shows probabilities and accuracy.
 - **Source:** `agent/tools.py` (`predict_band`), `agent/agent.py` (`SYSTEM_PROMPT`), `decisions.md` §8
+
+### 2026-12-01: One notebook that runs the whole project
+- **Who:** Eirik (built from A's `Pipeline.py` and `modelling.py`)
+- **Slide section:** Pipeline
+- **What:** `AI_Salaries_ML.ipynb` runs everything top to bottom on a fresh kernel in about 40 seconds: load → explore (2 figures) → clean → exposure join → bands → models (Table 1) → confusion matrix and feature importance (Figures 3–6) → ablation (Table 2) → agent. It checks that it rebuilds `clean_salaries.csv` exactly and reproduces every number in `results/` (e.g. tuned forest 0.516 accuracy, baseline 0.332). The agent section runs the tools without a key, and skips the LLM call cleanly if there is no key or Gemini is busy.
+- **Why it matters for the slides:** this is the "end to end" requirement and the source for the pipeline diagram (fetch → clean → categorise → exposure join → model → agent). The safe-skip design means the examiners can run it without our API key.
+- **Source:** `AI_Salaries_ML.ipynb`

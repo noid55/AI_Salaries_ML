@@ -16,6 +16,7 @@ pip install -r requirements.txt
 
 | File / folder | What it does |
 |---|---|
+| `AI_Salaries_ML.ipynb` | **The main notebook.** Runs everything top to bottom: data, cleaning, exposure join, models, evaluation and the agent |
 | `Import_Salaries_locally.py` | Downloads the raw salary data (ai-jobs.net) to `Salaries.csv` |
 | `Import_Exposure_locally.py` | Converts the ILO exposure scores (`Exposure.xlsx`) to `Exposure.csv` |
 | `Wash_data.py` | Cleaning: duplicates, job title categories, readable labels, outlier flag |
@@ -24,6 +25,10 @@ pip install -r requirements.txt
 | `agent/` | The LLM agent (see below) |
 | `decisions.md` | Decision log: what we found, what we decided, and why |
 | `docs/` | Exam checklist, presentation log and course material |
+
+## Running the notebook
+
+Open `AI_Salaries_ML.ipynb` from the project root (PyCharm or Jupyter, with the `.venv` kernel) and choose *Restart kernel and run all*. It takes under a minute. Section 10 calls Gemini only if you have added an API key (see below); without one it still runs and shows the tool output.
 
 ## Running the data pipeline
 
