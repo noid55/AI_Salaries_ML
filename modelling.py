@@ -10,7 +10,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
@@ -86,25 +86,38 @@ models = {
     n_estimators=300, min_samples_leaf=20, random_state=RANDOM_STATE, n_jobs=-1),
 }
 
+# 5-fold cross-validation on the TRAINING data only (week 45: choosing between models
+# is the validation set's job). Each fold takes a turn as the validation set, so every
+# model gets 5 scores. The test set is not touched here.
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+
 fitted, rows = {}, []
 for name, clf in models.items():
     pipe = Pipeline([("pre", make_preprocessor(cat_cols)), ("model", clf)])
+    cv_f1 = cross_val_score(pipe, X_train, y_train, cv=cv, scoring="f1_macro")
     pipe.fit(X_train, y_train)
     pred = pipe.predict(X_test)
     fitted[name] = pipe
     rows.append({
         "model": name,
-        "accuracy": accuracy_score(y_test, pred),
-        "macro F1": f1_score(y_test, pred, average="macro"),
+        "CV macro F1 mean": cv_f1.mean(),
+        "CV macro F1 std": cv_f1.std(),
+        # Week 44: overfitting = training score much higher than test score
+        "train accuracy": accuracy_score(y_train, pipe.predict(X_train)),
+        "test accuracy": accuracy_score(y_test, pred),
+        "test macro F1": f1_score(y_test, pred, average="macro"),
     })
 
 comparison = pd.DataFrame(rows).round(3)
+comparison["train-test gap"] = (comparison["train accuracy"] - comparison["test accuracy"]).round(3)
 print(comparison)                                   # required: model comparison table
 comparison.to_csv("results/model_comparison.csv", index=False)
 
 
 
 # %% 7. Evaluate the best model: report + confusion matrix
+# Final model: the tuned forest. CV slightly prefers logistic regression (0.514 vs 0.505),
+# but the forest gives the required feature importance and the agent uses it (decisions.md §7).
 best = fitted["Random forest (min_samples_leaf=20)"]
 best_pred = best.predict(X_test)
 print(classification_report(y_test, best_pred, labels=LABELS))

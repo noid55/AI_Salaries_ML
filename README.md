@@ -4,7 +4,7 @@ DATA3800 exam project. We predict salaries for AI and data jobs and relate them 
 
 ## Setup
 
-Requires Python 3.14 (the version we ran everything with, see `requirements.txt`). The pinned scikit-learn version must match the one that saved `results/salary_band_model.joblib`. From the project root, in PowerShell:
+Requires Python 3.13 or newer (we developed with 3.14.7, and checked that 3.13 also works; see `requirements.txt`). The pinned scikit-learn version must match the one that saved `results/salary_band_model.joblib`. From the project root, in PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -28,7 +28,7 @@ pip install -r requirements.txt
 
 ## Running the notebook
 
-Open `AI_Salaries_ML.ipynb` from the project root (PyCharm or Jupyter, with the `.venv` kernel) and choose *Restart kernel and run all*. It takes under a minute. Section 10 calls Gemini only if you have added an API key (see below); without one it still runs and shows the tool output.
+Open `AI_Salaries_ML.ipynb` from the project root (PyCharm or Jupyter, with the `.venv` kernel) and choose *Restart kernel and run all*. It takes about 4 minutes, mostly the 5-fold cross-validation in section 7. Section 10 calls Gemini only if you have added an API key (see below); without one it still runs and shows the tool output.
 
 ## Running the data pipeline
 

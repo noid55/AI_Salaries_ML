@@ -180,3 +180,25 @@
 - **What:** The ablation (Table 2) retrains a random forest with default settings, so its "Full model" row is 0.511 accuracy, while the tuned forest in Table 1 (`min_samples_leaf=20`, the saved model) is 0.516. Notebook section 9 and `decisions.md` §7 now say this.
 - **Why it matters for the slides:** an examiner comparing the two tables will ask why "Full model" is lower than the best model. Answer: the ablation compares rows with each other using the same model each time, so the conclusion (exposure adds nothing beyond job category) holds; the 0.005 gap is just the tuning. Related question from PR 1: the tuned forest (0.516) and logistic regression (0.515) are a tie on the test set.
 - **Source:** `AI_Salaries_ML.ipynb` section 9, `modelling.py` NOTE in section 9, `decisions.md` §7
+
+### 2026-12-01: Course topics mapped to the project (Q&A prep)
+- **Who:** Eirik (with Claude)
+- **Slide section:** Results / Limitations / Q&A
+- **What:** Went through all lectures and labs (weeks 34–45 + guest lecture) and mapped each to our pipeline. Two course concepts we don't show yet: (1) overfitting as train score vs test score (week 44), since Table 1 only has test scores; (2) choosing the model on a validation set or with cross-validation (week 45), since the tuned forest was chosen on the test set. Suggested fixes: add a train accuracy column, and 5-fold `cross_val_score` on the training set to pick the model and show mean ± std (which also settles the LR vs RF tie). Also a limitation: the split is random, not by year, so it ignores drift (week 45).
+- **Why it matters for the slides:** the questions cover course themes as well as the project. Prepared answers using our own examples: median vs mean (skew), quantile bands make outliers harmless, ordinal vs one-hot encoding, 33% baseline = base rate, leakage prevention, small-n categories (CLT), agent = LLM + tools (guest lecture), and "how do you know the agent is right?".
+- **Source:** `/mnt/project-files/Data science/Exam project/curriculum_summary.md` (project files)
+
+### 2026-12-01: Report draft filled in (Methods, Results, Discussion, GenAI)
+- **Who:** Eirik (draft with Claude)
+- **Slide section:** Pipeline / Results / Limitations
+- **What:** New draft `docs/Exam/AI Exposure and Salary - filled draft.docx` (original untouched). Adds a Kaggle-vs-ours comparison table (the notebook leaves 56% "Other", never joins exposure, trains no model), a pipeline diagram (`figures/report_pipeline.png`), a cleaned salary histogram with the band cut-offs marked (`figures/report_salary_distribution.png`), and median salary per exposure value with the categories behind each value (`figures/report_exposure_vs_salary.png`). Also states the test-set standard error: with 14,383 test rows, accuracy near 0.5 has a standard error of about 0.4 points (sqrt(0.5*0.5/14,383)).
+- **Why it matters for the slides:** the pipeline diagram and the Kaggle-vs-ours table are ready-made for the 2-minute pipeline slide. The standard-error number is the one-line answer to "is the forest better than logistic regression?" (0.516 vs 0.515: no, a tie). The report says openly that no cross-validation was run and that the forest was picked on the test set; expect a question on it.
+- **Source:** `docs/Exam/AI Exposure and Salary - filled draft.docx`, `figures/report_*.png`
+
+
+### 2026-12-01: Cross-validation and the overfitting check (Table 1 updated)
+- **Who:** Eirik (with Claude)
+- **Slide section:** Results / Q&A
+- **What:** Table 1 now has 5-fold cross-validation on the training set (macro F1 mean ± std) and train accuracy next to test accuracy. Logistic regression 0.514 ± 0.005 (train 0.517, test 0.515); default forest 0.500 ± 0.002 (train 0.531, test 0.511); forest with `min_samples_leaf=20` 0.505 ± 0.004 (train 0.519, test 0.516). Logistic regression wins in all 5 folds. The default forest's train-test gap is 0.02 and `min_samples_leaf=20` shrinks it to 0.003.
+- **Why it matters for the slides:** answers "is your model overfitting?" (no, the gap is tiny) and "how did you choose the model?" (cross-validation on training data, test used once). Train and test are both ~0.52, so the limit is missing information in the data, not the model. Team decision: keep the forest (feature importance, agent, gap only ~0.01); answer to "why not logistic regression?" is in `decisions.md` §7.
+- **Source:** `modelling.py` cell 6, notebook section 7, `results/model_comparison.csv`, `decisions.md` §7

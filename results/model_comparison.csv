@@ -1,5 +1,5 @@
-model,accuracy,macro F1
-Baseline (most frequent),0.332,0.166
-Logistic regression,0.515,0.514
-Random forest,0.511,0.501
-Random forest (min_samples_leaf=20),0.516,0.509
+model,CV macro F1 mean,CV macro F1 std,train accuracy,test accuracy,test macro F1,train-test gap
+Baseline (most frequent),0.167,0.0,0.334,0.332,0.166,0.002
+Logistic regression,0.514,0.005,0.517,0.515,0.514,0.002
+Random forest,0.5,0.002,0.531,0.511,0.501,0.02
+Random forest (min_samples_leaf=20),0.505,0.004,0.519,0.516,0.509,0.003
