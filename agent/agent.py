@@ -102,7 +102,7 @@ def ask(chat: SalaryChat, question: str, show_tool_calls: bool = True) -> str:
     """
     while True:
         # Saved before sending, so a failed attempt never ends up in the history.
-        history = chat.session.get_history()
+        history = list(chat.session.get_history())  # a copy: the SDK returns its live list
         try:
             response = chat.session.send_message(question)
             break
