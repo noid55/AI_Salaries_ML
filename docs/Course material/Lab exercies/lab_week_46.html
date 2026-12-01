@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab exercise week 45</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; color: #1a202c; line-height: 1.7; }
+  h1 { color: #1a365d; border-bottom: 3px solid #2b6cb0; padding-bottom: 8px; }
+  h2 { color: #2b6cb0; margin-top: 40px; }
+  h3 { color: #2c5282; }
+  .subtitle { color: #2b6cb0; font-style: italic; font-size: 1.2rem; margin: 0; }
+  .meta { color: #555; font-size: 0.9rem; margin-bottom: 32px; }
+  pre { background: #edf2f7; padding: 14px 18px; border-radius: 6px; font-size: 0.88rem; overflow-x: auto; border-left: 4px solid #2b6cb0; }
+  pre.output { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #a0aec0; color: #4a5568; }
+  code { font-family: "Courier New", monospace; }
+  .exercise { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+  .exercise h3 { margin: 0 0 8px 0; font-size: 1rem; }
+  .hint { color: #555; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .note { color: #2b6cb0; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .lead { font-size: 0.92rem; color: #2c5282; font-weight: bold; margin: 12px 0 4px 0; }
+  .brief { background: #ebf8ff; border: 1px solid #bee3f8; border-left: 4px solid #2b6cb0; border-radius: 6px; padding: 14px 20px; margin: 20px 0; }
+  .brief p:first-child { margin-top: 0; }
+  .brief p:last-child { margin-bottom: 0; }
+  .warn { background: #fffaf0; border: 1px solid #feebc8; border-left: 4px solid #dd6b20; border-radius: 6px; padding: 14px 20px; margin: 20px 0; font-size: 0.95rem; }
+  hr { border: none; border-top: 2px solid #e2e8f0; margin: 40px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { background: #2b6cb0; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f7fafc; }
+
+  details.answer { margin-top: 14px; }
+  details.answer > summary {
+    cursor: pointer; display: inline-block; background: #2b6cb0; color: #fff;
+    padding: 6px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;
+    list-style: none; user-select: none;
+  }
+  details.answer > summary::-webkit-details-marker { display: none; }
+  details.answer > summary:hover { background: #2c5282; }
+  details.answer > summary::before { content: "Show answer"; }
+  details.answer[open] > summary::before { content: "Hide answer"; }
+  .answer-body {
+    background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 8px;
+    padding: 14px 20px; margin-top: 12px;
+  }
+  .answer-body pre { background: #e6ffed; border-left-color: #38a169; }
+  .answer-body p:first-child { margin-top: 0; }
+
+  @media print {
+    .no-print { display: none; }
+    body { margin: 20px; }
+    details.answer > summary { display: none; }
+    .answer-body { display: block; }
+  }
+
+  .step { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+          padding: 16px 20px; margin-bottom: 20px; }
+  .step h3 { margin: 0 0 10px 0; font-size: 1.05rem; }
+  .filename { font-family: "Courier New", monospace; font-size: 0.85rem; color: #2b6cb0;
+              font-weight: bold; margin: 16px 0 4px 0; }
+  .runit { font-size: 0.9rem; color: #2c5282; font-weight: bold; margin: 16px 0 4px 0; }
+  .check { background: #f0fff4; border: 1px solid #9ae6b4; border-left: 4px solid #38a169;
+           border-radius: 6px; padding: 12px 18px; margin-top: 16px; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<h1>Lab exercise week 45</h1>
+<p class="meta">DATA3800 Introduction to Data Science with Scripting &nbsp;&middot;&nbsp; Wednesday 4 November 2026</p>
+
+<div class="brief">
+  <p><strong>The brief.</strong> Last week you built a model that estimates what a used car
+  will sell for. It lives in a notebook, which means nobody but you can use it.</p>
+  <p>Today you follow it all the way out: train the model, save it to a file, load that file
+  from a different script, put it behind a web address, and finally put the whole thing in a
+  container so it runs the same way on any machine.</p>
+</div>
+
+<div class="warn">
+  <strong>Before you start.</strong> Two things need to be working, and neither is quick to fix
+  during the session.
+  <ul>
+    <li><strong>Docker Desktop</strong>, running. Check it with
+    <code>docker run hello-world</code>, which must print a welcome message.</li>
+    <li><strong>A Kaggle API token</strong>, the same one as last week. On kaggle.com go to
+    Account, API, Create New Token, and leave the downloaded <code>kaggle.json</code> in a
+    folder called <code>.kaggle</code> in your home directory.</li>
+  </ul>
+  Then install what you need:
+  <code>pip install fastapi uvicorn scikit-learn pandas joblib requests</code>
+</div>
+
+<h2>Getting started</h2>
+
+<p>Make a folder called <code>week45</code> and put <code>get_data.py</code> in it. That one
+file is given to you, in the zip on Canvas. You type the rest as you go, following this page.
+By the end the folder will look like this:</p>
+
+<pre><code>week45/
+├── get_data.py          given to you
+├── data/car_data/       the download lands here
+├── train.py             step 1
+├── model.joblib         step 1 writes it
+├── predict.py           step 2
+├── app.py               step 3
+├── requirements.txt     step 4
+├── Dockerfile           step 4
+└── .dockerignore        step 4</code></pre>
+
+<p>This is not a notebook lab. Half of it is a terminal, because <code>uvicorn</code>,
+<code>docker build</code> and <code>curl</code> have nowhere to run inside a notebook cell. Use
+an editor for the files and a terminal for the commands, and open a second terminal tab, since
+from step 3 onwards you will have a server running in the first one.</p>
+
+<p><strong>Run every command from inside the <code>week45</code> folder.</strong> The scripts
+refer to <code>model.joblib</code> by name and nothing else, so they look for it in whichever
+folder you are standing in. Start them from somewhere else and you get
+<code>FileNotFoundError: [Errno 2] No such file or directory: 'model.joblib'</code>, even
+though the file is sitting right there.</p>
+
+<p class="note">The finished folder is available as a zip. Use it if you fall behind or want
+to check something, but type the files yourself first: today is about running each piece and
+seeing what it does, and that does not happen if you unzip it and skip to the end.</p>
+
+<p class="note">On Windows, write <code>curl.exe</code> in PowerShell rather than
+plain <code>curl</code>, which in PowerShell is an alias for
+<code>Invoke-WebRequest</code> and takes different arguments. PowerShell also continues a line with a backtick rather than a backslash,
+so the multi line commands below need either that or one long line.</p>
+
+<hr>
+
+<h2>Step 1: train the model and save it</h2>
+
+<div class="step">
+  <p>Everything today runs off a single file on disk, so the first job is to produce one.
+  This is last week's model with two changes, and both exist so that the file is useful on its
+  own once it has been written.</p>
+  <ul>
+    <li>The one hot encoding goes <strong>inside</strong> the model, as a
+    <code>ColumnTransformer</code>, instead of being done to the table first with
+    <code>pd.get_dummies</code>.</li>
+    <li>The log transform goes inside too, as a <code>TransformedTargetRegressor</code>, so
+    that <code>predict</code> returns lakhs rather than log lakhs.</li>
+  </ul>
+  <p>The reference year is saved beside the model, because <code>Age</code> is computed as
+  <code>max_year - Year</code> and there will be no table to take a maximum from later.</p>
+
+  <div class="filename">train.py</div>
+<pre><code>import numpy as np, pandas as pd, joblib
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
+
+from get_data import fetch
+
+NUMERIC = ["Present_Price", "Kms_Driven", "Owner", "Age"]
+CATEGORICAL = ["Fuel_Type", "Seller_Type", "Transmission", "Brand"]
+
+df = pd.read_csv(fetch())
+print("rows and columns:", df.shape)
+
+df["Brand"] = df["Car_Name"].str.split().str[0]
+reference_year = int(df["Year"].max())
+df["Age"] = reference_year - df["Year"]
+print("newest year in the file:", reference_year)
+
+X, y = df[NUMERIC + CATEGORICAL], df["Selling_Price"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+print("train:", X_train.shape, " test:", X_test.shape)
+
+prepare = ColumnTransformer([
+    ("numbers", "passthrough", NUMERIC),
+    ("categories", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+])
+
+model = TransformedTargetRegressor(
+    regressor=Pipeline([
+        ("prepare", prepare),
+        ("model", LinearRegression()),
+    ]),
+    func=np.log1p,
+    inverse_func=np.expm1,
+)
+
+model.fit(X_train, y_train)
+rmse = np.sqrt(mean_squared_error(y_test, model.predict(X_test)))
+print(f"RMSE: {rmse:.4f} lakhs")
+
+joblib.dump({"model": model, "reference_year": reference_year},
+            "model.joblib")
+print("saved model.joblib")</code></pre>
+
+  <div class="runit">Run it</div>
+<pre><code>python train.py</code></pre>
+<pre class="output">rows and columns: (301, 9)
+newest year in the file: 2018
+train: (240, 8)  test: (61, 8)
+RMSE: &lt;your number&gt; lakhs
+saved model.joblib</pre>
+
+  <p>The RMSE it prints will be close to last week's 1.3793 without being identical, because
+  <code>OneHotEncoder</code> keeps one column per brand where
+  <code>drop_first=True</code> dropped one of them. Neither is more correct.</p>
+
+  <div class="check">Check that <code>model.joblib</code> now exists in your folder. That file
+  is the whole point of today. Everything from here on uses it and nothing else.</div>
+</div>
+
+<hr>
+
+<h2>Step 2: load the file and price one car</h2>
+
+<div class="step">
+  <p>The model is now a file. The whole point of saving it that way is that anything can pick
+  it up afterwards, so the next script does precisely that and nothing else. It knows nothing
+  about training, nothing about the data, and nothing about how the model works.</p>
+  <p>It loads the file and prices a 2015 Honda City: petrol, manual, bought from a dealer,
+  40,000 km on the clock, 9.5 lakhs when new.</p>
+  <p>The brand is <code>city</code>, lower case, because the brand is the first word of the car
+  name and that is how the names are written in the file. The same goes for
+  <code>Petrol</code>, <code>Dealer</code> and <code>Manual</code>, which are capitalised there.
+  <code>handle_unknown="ignore"</code> means a value the model never saw in training is encoded
+  as all zeros rather than raising, so <code>City</code> and <code>Honda</code> and
+  <code>zzz</code> are all treated identically: as no brand at all. You get a confident number
+  back and nothing tells you it is wrong. Spelling matters here in a way it does not in a
+  notebook.</p>
+
+  <div class="filename">predict.py</div>
+<pre><code>import joblib, pandas as pd
+
+bundle = joblib.load("model.joblib")
+model = bundle["model"]
+reference_year = bundle["reference_year"]
+
+car = pd.DataFrame([{
+    "Present_Price": 9.5,
+    "Kms_Driven": 40000,
+    "Owner": 0,
+    "Age": reference_year - 2015,
+    "Fuel_Type": "Petrol",
+    "Seller_Type": "Dealer",
+    "Transmission": "Manual",
+    "Brand": "city",
+}])
+
+print(model.predict(car))</code></pre>
+
+  <div class="runit">Run it</div>
+<pre><code>python predict.py</code></pre>
+<pre class="output">[&lt;your number&gt;]</pre>
+
+  <p>The brackets are because <code>predict</code> always returns an array, one price per row
+  you hand it, and you handed it one row. No encoding, no <code>expm1</code>, an answer
+  already in lakhs. Notice what this script
+  does not know: that the target was logged, how brands are encoded, or what year ages are
+  measured against. It loads an object and calls <code>predict</code>. That is the whole
+  contract, and it is what makes the file worth saving.</p>
+
+  <p><code>joblib.load</code> gives back exactly what was saved, which here is a dictionary
+  with two keys rather than a model. If you see
+  <code>AttributeError: 'dict' object has no attribute 'predict'</code>, you called
+  <code>predict</code> on the dictionary instead of on <code>bundle["model"]</code>.</p>
+
+  <div class="check">Write the price down, to two decimals. You will see it twice more today,
+  and all three should agree.</div>
+</div>
+
+<hr>
+
+<h2>Step 3: put it behind a web address</h2>
+
+<div class="step">
+  <p>You can now price a car, but only on this machine, from a terminal, by somebody who has
+  Python and the right packages installed. Putting the model behind a web address removes all
+  three of those conditions at once: anything that can make an HTTP request can ask it a
+  question, from anywhere, in any language.</p>
+  <p>Two endpoints. <code>GET /health</code> says the service is alive, which is what a
+  monitoring system asks. <code>POST /predict</code> takes a car as JSON and returns the
+  price.</p>
+  <p>The model is loaded at the top of the file, not inside the endpoint, because a service
+  answers the same question thousands of times a day and reloading a model each time would make it
+  unusably slow. The endpoint takes the car's <code>year</code> rather than its age, because a
+  caller knows the year and has no idea what your model measures age against. And the price is
+  rounded to two decimals on the way out, because a caller wants a price rather than the seven
+  decimals a float happens to carry, so this is the one place where the number you see is not
+  byte for byte what <code>predict</code> returned.</p>
+
+  <div class="filename">app.py</div>
+<pre><code>from fastapi import FastAPI
+from pydantic import BaseModel
+import joblib, pandas as pd
+
+app = FastAPI(title="Used car price service")
+
+bundle = joblib.load("model.joblib")
+model = bundle["model"]
+reference_year = bundle["reference_year"]
+
+class Car(BaseModel):
+    year: int
+    present_price: float
+    kms_driven: int
+    owner: int
+    fuel_type: str
+    seller_type: str
+    transmission: str
+    brand: str
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "reference_year": reference_year}
+
+@app.post("/predict")
+def predict(car: Car):
+    row = pd.DataFrame([{
+        "Present_Price": car.present_price,
+        "Kms_Driven": car.kms_driven,
+        "Owner": car.owner,
+        "Age": reference_year - car.year,
+        "Fuel_Type": car.fuel_type,
+        "Seller_Type": car.seller_type,
+        "Transmission": car.transmission,
+        "Brand": car.brand,
+    }])
+    lakhs = float(model.predict(row)[0])
+    return {"selling_price_lakhs": round(lakhs, 2)}</code></pre>
+
+  <div class="runit">Start the server, and leave it running</div>
+<pre><code>uvicorn app:app --host 127.0.0.1 --port 8000</code></pre>
+<pre class="output">INFO:     Started server process [248]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</pre>
+
+  <div class="runit">In your second terminal, call it</div>
+<pre><code>curl http://127.0.0.1:8000/health</code></pre>
+<pre class="output">{"status":"ok","reference_year":2018}</pre>
+<pre><code>curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"year": 2015, "present_price": 9.5, "kms_driven": 40000,
+       "owner": 0, "fuel_type": "Petrol", "seller_type": "Dealer",
+       "transmission": "Manual", "brand": "city"}'</code></pre>
+<pre class="output">{"selling_price_lakhs":&lt;your number&gt;}</pre>
+
+  <p>The caller never has to know that there is a log transform, that brands are one hot
+  encoded, or that any of this is Python. It sends JSON and gets JSON back.</p>
+
+  <p class="note">FastAPI also gives you a page at <code>http://127.0.0.1:8000/docs</code>
+  where you can try the endpoint from a browser, which is easier than curl if you are on
+  Windows.</p>
+
+  <div class="check">The price must match what <code>predict.py</code> printed, to the two
+  decimals the endpoint rounds to. If it does not,
+  check the JSON first: a capital letter in <code>brand</code>, <code>fuel_type</code>,
+  <code>seller_type</code> or <code>transmission</code> that does not match the file gives a
+  different answer without any error. After that, check that the endpoint works out
+  <code>Age</code> the same way training did.</div>
+</div>
+
+<hr>
+
+<h2>Step 4: build the container image</h2>
+
+<div class="step">
+  <p>Now that the model is serving predictions, you pack the whole thing into a container:
+  the code, the model file, and every library version it needs, in one image that carries its
+  own environment with it. Until now the service has worked because <em>your</em> laptop has
+  the right Python and the right packages. The image stops that mattering.</p>
+  <p>Three small files. Pin each package to the version you actually have, which
+  <code>pip freeze</code> will tell you, rather than copying the numbers below.</p>
+
+  <div class="filename">requirements.txt</div>
+<pre><code>fastapi==0.162.0
+uvicorn==0.53.0
+scikit-learn==1.9.1
+pandas==3.0.5
+joblib==1.6.0</code></pre>
+
+  <p>The scikit-learn pin matters more than the others. <code>model.joblib</code> was written
+  by the scikit-learn on your laptop, and a different version in the image may refuse to load
+  it. For the same reason, set the base image to the Python you are using: if
+  <code>python --version</code> says 3.12, write <code>python:3.12-slim</code>.</p>
+  <p><code>requests</code> is not in the list, because <code>get_data.py</code> is not copied
+  into the image and the service never downloads anything.</p>
+
+  <div class="filename">Dockerfile</div>
+<pre><code>FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py model.joblib ./
+
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+  <p>The requirements are copied and installed <strong>before</strong> the code, so that
+  editing <code>app.py</code> and rebuilding does not reinstall scikit-learn. The model file is
+  copied in, so the image is the whole deliverable: nothing to mount, nothing to download at
+  start-up. And the service binds to <code>0.0.0.0</code> rather than <code>127.0.0.1</code>,
+  which is the one line in this file you must not change.</p>
+
+  <div class="filename">.dockerignore</div>
+<pre><code>data/
+__pycache__/</code></pre>
+
+  <p>Nothing in the <code>Dockerfile</code> copies those folders, so this file is not there
+  to keep them out of the image. It keeps them out of the build context, which is everything
+  <code>docker build .</code> hands to Docker before the first instruction runs. Leave the
+  CSV in and every build starts by shipping it across for no reason.</p>
+
+  <div class="runit">Build it, and see how big it is</div>
+<pre><code>docker build -t car-price:1.0 .
+docker images car-price</code></pre>
+
+  <div class="check">Your image will be several hundred megabytes, nearly all of it
+  scikit-learn, pandas and their numerical dependencies. Your own code and the model are a
+  rounding error beside them.</div>
+</div>
+
+<hr>
+
+<h2>Step 5: serve it from the container</h2>
+
+<div class="step">
+  <p>The image is built. The last thing to do is run it and check that moving the service
+  into a container has not changed what it says.</p>
+  <p>Stop the uvicorn in your first terminal first, because it and the container both want
+  port 8000.</p>
+
+  <div class="runit">Run the image</div>
+<pre><code>docker run --rm -p 8000:8000 car-price:1.0</code></pre>
+
+  <p>It runs in the foreground and prints the same uvicorn lines as before, so leave this
+  terminal alone and use the other one. Ctrl-C stops it, and <code>--rm</code> means the
+  stopped container is cleaned up rather than left behind.</p>
+
+  <div class="runit">Send the same car one last time</div>
+<pre><code>curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"year": 2015, "present_price": 9.5, "kms_driven": 40000,
+       "owner": 0, "fuel_type": "Petrol", "seller_type": "Dealer",
+       "transmission": "Manual", "brand": "city"}'</code></pre>
+
+  <p>The same price, from a process with no access to your files, your Python or your installed
+  packages. The model has not changed, the code has not changed, and the answer has not
+  changed. All that changed is where it is running. That image is the deliverable: it will
+  produce the same answer on a colleague's laptop and on a server.</p>
+
+  <p class="lead">Two things that go wrong here</p>
+  <p>If <code>docker run</code> says the port is already allocated, the local uvicorn is still
+  running. Stop it, or publish the container on a different port with <code>-p 8001:8000</code>
+  and call 8001 instead. The number on the left is the port on your machine, the one on the
+  right is the port inside the container.</p>
+  <p>If the container starts, the log looks healthy and the call fails with
+  <code>Empty reply from server</code>, the service is bound to <code>127.0.0.1</code>. Inside
+  a container that means the container itself, not your laptop, so the service is listening on
+  an interface nothing outside can reach. This is the most common mistake when putting a web
+  service in a container, and it is unpleasant because nothing looks broken.</p>
+
+  <div class="check">Three answers, from the script, the local service and the container.
+  Check that they all agree.</div>
+</div>
+
+<hr>
+
+<h2>What you did today</h2>
+
+<p>You trained a model, saved it to a file, loaded that file from a script that knew nothing
+about training, wrapped it in an API, and served it, first on your own machine and then from
+inside a container.</p>
+
+<p>Three times you asked what a 2015 Honda City is worth, and three times you got the same
+answer: once from <code>predict.py</code>, once from the local service, and once through the
+container. Nothing about the model changed between them. Only where it was running.</p>
+
+<p>That is what putting a model into production means. The image you finished with is the
+deliverable: it holds the model, the code that serves it, and every library version it needs,
+and it will give the same answer on anyone else's machine.</p>
+
+<hr>
+
+<h2>Troubleshooting</h2>
+
+<table>
+  <tr><th>What you see</th><th>What it means</th></tr>
+  <tr><td><code>No Kaggle credentials found</code></td><td><code>get_data.py</code> cannot find
+    a token. Either set <code>KAGGLE_USERNAME</code> and <code>KAGGLE_KEY</code>, or put
+    <code>kaggle.json</code> in a <code>.kaggle</code> folder in your home directory.</td></tr>
+  <tr><td>Kaggle answers 403</td><td>The token is wrong, or you have not accepted the dataset's
+    terms. Open the dataset page while signed in, then try again.</td></tr>
+  <tr><td><code>FileNotFoundError: ... 'model.joblib'</code></td><td>You are standing in the
+    wrong folder, or step 1 has not run yet. Every command today runs from inside
+    <code>week45</code>.</td></tr>
+  <tr><td><code>AttributeError: 'dict' object has no attribute 'predict'</code></td><td>What was
+    saved is a dictionary, so the model is <code>bundle["model"]</code>, not
+    <code>bundle</code>.</td></tr>
+  <tr><td><code>[Errno 98] address already in use</code> when starting uvicorn</td><td>Something
+    is already on port 8000, usually an earlier uvicorn or the container. Stop it, or use
+    <code>--port 8001</code>.</td></tr>
+  <tr><td>A 422 with a <code>detail</code> list from <code>/predict</code></td><td>The JSON does
+    not match the <code>Car</code> model. The list names the field that is missing or the wrong
+    type. This is pydantic rejecting the request before your model ever sees it.</td></tr>
+  <tr><td>The service answers, but with a different price from <code>predict.py</code></td><td>A
+    category spelled differently from the file, such as <code>City</code> for
+    <code>city</code>. <code>handle_unknown="ignore"</code> encodes it as all zeros instead of
+    complaining, so the answer is wrong rather than absent.</td></tr>
+  <tr><td><code>docker build</code> cannot find <code>model.joblib</code></td><td>The
+    <code>Dockerfile</code> copies it, so step 1 has to have produced it first, in this same
+    folder.</td></tr>
+  <tr><td>A version warning, or a failure to load the model, inside the container</td><td>The
+    scikit-learn in <code>requirements.txt</code> is not the one that wrote the file. Pin the
+    version <code>pip freeze</code> reports on your own machine.</td></tr>
+  <tr><td><code>docker run</code> says the port is already allocated</td><td>The local uvicorn
+    is still running, or an earlier container is. <code>docker ps</code> shows what is up.</td></tr>
+  <tr><td>The container looks healthy but the call gets an empty reply</td><td>The service is
+    bound to <code>127.0.0.1</code> instead of <code>0.0.0.0</code>, so it is listening on an
+    interface nothing outside the container can reach.</td></tr>
+</table>
+
+<h2>Quick reference</h2>
+
+<table>
+  <tr><th>Call</th><th>What it does</th></tr>
+  <tr><td><code>joblib.dump(obj, "model.joblib")</code></td><td>Writes any Python object, a
+    fitted model included, to a file.</td></tr>
+  <tr><td><code>joblib.load("model.joblib")</code></td><td>Reads it back, exactly as it was
+    saved.</td></tr>
+  <tr><td><code>class Car(BaseModel)</code></td><td>Declares the shape of the JSON an endpoint
+    accepts. FastAPI checks every request against it and answers 422 itself when it does not
+    fit.</td></tr>
+  <tr><td><code>@app.get(...)</code>, <code>@app.post(...)</code></td><td>Attach a function to a
+    path. <code>get</code> for reading, <code>post</code> for sending a body.</td></tr>
+  <tr><td><code>uvicorn app:app --host 127.0.0.1 --port 8000</code></td><td>Serves the
+    <code>app</code> object found in <code>app.py</code>.</td></tr>
+  <tr><td><code>curl -X POST -d '...'</code></td><td>Sends a JSON body from the terminal, with
+    <code>-H "Content-Type: application/json"</code> to say what the body is.</td></tr>
+  <tr><td><code>pip freeze</code></td><td>Lists the exact versions you have, which is where the
+    pins in <code>requirements.txt</code> come from.</td></tr>
+  <tr><td><code>docker build -t car-price:1.0 .</code></td><td>Builds an image from the
+    <code>Dockerfile</code> in this folder and gives it a name and a tag.</td></tr>
+  <tr><td><code>docker images car-price</code></td><td>Shows the image and how big it is.</td></tr>
+  <tr><td><code>docker run --rm -p 8000:8000 car-price:1.0</code></td><td>Starts a container and
+    maps your port 8000 to its port 8000. <code>--rm</code> cleans it up when it
+    stops.</td></tr>
+  <tr><td><code>docker ps</code></td><td>Lists running containers, which is how you find the one
+    holding a port.</td></tr>
+</table>
+
+</body>
+</html>

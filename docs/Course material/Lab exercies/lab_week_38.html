@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Route Punctuality Lab Exercise</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; color: #1a202c; line-height: 1.7; }
+  h1 { color: #1a365d; border-bottom: 3px solid #2b6cb0; padding-bottom: 8px; }
+  h2 { color: #2b6cb0; margin-top: 40px; }
+  h3 { color: #2c5282; }
+  .subtitle { color: #2b6cb0; font-style: italic; font-size: 1.2rem; margin: 0; }
+  .meta { color: #555; font-size: 0.9rem; margin-bottom: 32px; }
+  pre { background: #edf2f7; padding: 14px 18px; border-radius: 6px; font-size: 0.88rem; overflow-x: auto; border-left: 4px solid #2b6cb0; }
+  pre.output { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #a0aec0; color: #4a5568; }
+  code { font-family: "Courier New", monospace; }
+  .exercise { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+  .exercise h3 { margin: 0 0 8px 0; font-size: 1rem; }
+  .hint { color: #555; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .note { color: #2b6cb0; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .lead { font-size: 0.92rem; color: #2c5282; font-weight: bold; margin: 12px 0 4px 0; }
+  .os { font-weight: bold; color: #2c5282; margin: 14px 0 4px 0; }
+  .brief { background: #ebf8ff; border: 1px solid #bee3f8; border-left: 4px solid #2b6cb0; border-radius: 6px; padding: 14px 20px; margin: 20px 0; }
+  .brief p:first-child { margin-top: 0; }
+  .brief p:last-child { margin-bottom: 0; }
+  hr { border: none; border-top: 2px solid #e2e8f0; margin: 40px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { background: #2b6cb0; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f7fafc; }
+  .badge { display: inline-block; background: #e53e3e; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 8px; vertical-align: middle; }
+
+  details.answer { margin-top: 14px; }
+  details.answer > summary {
+    cursor: pointer; display: inline-block; background: #2b6cb0; color: #fff;
+    padding: 6px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;
+    list-style: none; user-select: none;
+  }
+  details.answer > summary::-webkit-details-marker { display: none; }
+  details.answer > summary:hover { background: #2c5282; }
+  details.answer > summary::before { content: "Show answer"; }
+  details.answer[open] > summary::before { content: "Hide answer"; }
+  .answer-body {
+    background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 8px;
+    padding: 14px 20px; margin-top: 12px;
+  }
+  .answer-body pre { background: #e6ffed; border-left-color: #38a169; }
+  .answer-body p:first-child { margin-top: 0; }
+
+  @media print {
+    .no-print { display: none; }
+    body { margin: 20px; }
+    details.answer > summary { display: none; }
+    .answer-body { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Route Punctuality Lab Exercise</h1>
+<p class="meta">DATA3800 Introduction to Data Science with Scripting &nbsp;&middot;&nbsp; Lab week 3 &nbsp;&middot;&nbsp; Wednesday 16 September 2026</p>
+
+<hr>
+
+<h2>Getting Started</h2>
+
+<div class="brief">
+  <p><strong>The brief.</strong> A transport analyst has logged journey times for two bus lines that serve the same part of the city, and wants one question answered:</p>
+  <p><em>Which line is less reliable, and is the problem the typical journey or the occasional disaster?</em></p>
+  <p>The log is raw. Some times carry a unit, some have stray spaces, one uses a decimal comma, and one was never recorded at all.</p>
+</div>
+
+<p>This lab is <strong>a single piece of work</strong>, not a set of separate tasks. You will set up a project, clean the log, model each route, summarise both, and finish with an answer. Each section feeds the next, so work in order and keep everything you write.</p>
+
+<p>Attempt each task before revealing the answer. Exercises marked <strong>predict the output</strong> are worth most if you commit to a guess first.</p>
+
+<p class="note">You are not told which line is worse, and it is not obvious. Two of the measures you compute in Section E disagree with each other, and working out why is the answer to the brief.</p>
+
+<hr>
+
+<h2>Section A: Starting the project</h2>
+
+<div class="exercise">
+  <h3>Exercise 1</h3>
+  <p>Create a project folder called <code>ruter-punctuality</code> with the layout from the lecture, then create and activate a virtual environment inside it.</p>
+  <pre><code>ruter-punctuality/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── src/
+└── notebooks/</code></pre>
+  <p>Once the environment is active, run <code>pip list</code> and note how short the list is.</p>
+  <p class="hint">Hint: one <code>mkdir</code> per line works the same on both operating systems.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>mkdir ruter-punctuality
+cd ruter-punctuality
+mkdir data
+mkdir data/raw
+mkdir data/processed
+mkdir src
+mkdir notebooks
+python -m venv .venv</code></pre>
+      <p class="os">Windows, PowerShell</p>
+      <pre><code>.venv\Scripts\Activate.ps1</code></pre>
+      <p class="os">macOS</p>
+      <pre><code>source .venv/bin/activate</code></pre>
+      <p class="note">A fresh environment holds almost nothing. Compare it with <code>pip list</code> outside the environment, where you will see everything ever installed on the machine. That difference is the isolation, and it is why one project's packages can never collide with another's.</p>
+      <p>Four files will exist by the end of today. They belong here:</p>
+      <table>
+        <thead><tr><th>File</th><th>Folder</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td><code>journey_log.csv</code></td><td><code>data/raw/</code></td><td>Someone else's file, never edited</td></tr>
+          <tr><td><code>cleaning.py</code></td><td><code>src/</code></td><td>Code others will run and read</td></tr>
+          <tr><td><code>journey_times_clean.csv</code></td><td><code>data/processed/</code></td><td>Produced by your code, reproducible</td></tr>
+          <tr><td><code>punctuality.ipynb</code></td><td><code>notebooks/</code></td><td>Exploration, not part of the pipeline</td></tr>
+        </tbody>
+      </table>
+      <p class="note">The test for <code>data/processed/</code>: if you deleted the file now, could you get it back by rerunning a script? The raw log is the only thing here you cannot recreate, which is exactly why you never touch it.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section B: Cleaning one value</h2>
+
+<div class="exercise">
+  <h3>Exercise 2</h3>
+  <p>Write a function <code>clean_time(text)</code> that turns one logged entry into a number. It has to survive a unit, stray spaces, and a Norwegian decimal comma.</p>
+  <pre><code>print(clean_time("21 min"))
+print(clean_time("  20 "))
+print(clean_time("16,0"))</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>21.0
+20.0
+16.0</code></pre>
+  <p class="hint">Hint: three string operations, then <code>float()</code>. Strip the spaces before you look for the unit.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>def clean_time(text):
+    return float(text.strip().replace(" min", "").replace(",", "."))</code></pre>
+      <p class="note">Order matters. <code>strip()</code> runs first so that <code>"  21 min  "</code> still ends with the unit it is about to lose. Swap those two and a trailing space leaves <code>"min"</code> welded to the number.</p>
+      <p class="note">The function makes no decision about bad input. Give it <code>"n/a"</code> and it raises <code>ValueError</code>, which is correct: it cannot know whether a missing time should be skipped or treated as a crash. Whoever calls it knows that, and Exercise 4 is where that decision gets made.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 3</h3>
+  <p>A classmate wrote this version and cannot see why it breaks. <strong>Predict the output before running it.</strong></p>
+  <pre><code>def clean_time(text):
+    cleaned = float(text.strip().replace(" min", "").replace(",", "."))
+    print(cleaned)
+
+value = clean_time("21 min")
+print(value + 1)</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre class="output"><code>21.0
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</code></pre>
+      <p>The number appears on screen, so the function looks like it works. It does not. It prints a value and returns nothing, so <code>value</code> holds <code>None</code>.</p>
+      <p class="note">Printing and returning are easy to confuse precisely because printing <em>looks</em> like success. A printed value has gone to the screen and nowhere else; a returned value is the only kind you can store or compute with. Note also that the error surfaces one line <em>after</em> the real mistake, which is what makes this one confusing to debug.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section C: Cleaning the whole log</h2>
+<p>Here is the log as it arrived. Twelve journeys recorded on each line, one Tuesday.</p>
+<pre><code>raw_20 = ["19", "21 min", " 20 ", "22", "20 min", "21",
+          "19", "23", "20", "21 min", "22", "20"]
+
+raw_31 = ["16", "15 min", "17", "16", "45", "n/a",
+          "18", "15", "16 min", "52", "17", "16,0"]</code></pre>
+
+<div class="exercise">
+  <h3>Exercise 4</h3>
+  <p>Write <code>clean_log(raw)</code> so it cleans every entry it can, counts the ones it cannot, and returns both. Catch only the exception you expect. Run it on both lines.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Line 20: 12 journeys, 0 unusable
+Line 31: 11 journeys, 1 unusable</code></pre>
+  <p class="hint">Hint: return two values with <code>return times, unusable</code>, and unpack them with <code>times, unusable = clean_log(raw_20)</code>.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>def clean_log(raw):
+    times = []
+    unusable = 0
+    for entry in raw:
+        try:
+            times.append(clean_time(entry))
+        except ValueError:
+            unusable = unusable + 1
+    return times, unusable
+
+times_20, bad_20 = clean_log(raw_20)
+times_31, bad_31 = clean_log(raw_31)
+
+print(f"Line 20: {len(times_20)} journeys, {bad_20} unusable")
+print(f"Line 31: {len(times_31)} journeys, {bad_31} unusable")</code></pre>
+      <p class="note">Keep the <code>try</code> block down to the one line that might realistically fail. Wrapping the whole loop body means a mistake in your own counting logic gets filed as a bad journey time.</p>
+      <p class="note">The two lines now have different numbers of journeys, 12 and 11. Comparing totals between them would be meaningless, so every measure from here on has to be one that survives a different sample size.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 5</h3>
+  <p>Your classmate's version reports that every journey on Line 20 was unusable, which cannot be right. <strong>Predict the output</strong>, then say what is actually wrong.</p>
+  <pre><code>times = []
+unusable = 0
+
+for entry in raw_20:
+    try:
+        times.append(clean_time(enrty))
+    except:
+        unusable = unusable + 1
+
+print(f"Line 20: {len(times)} journeys, {unusable} unusable")</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre class="output"><code>Line 20: 0 journeys, 12 unusable</code></pre>
+      <p>Nothing is wrong with the data. <code>enrty</code> is a misspelling of <code>entry</code>, so every pass raises <code>NameError</code>, and the bare <code>except</code> catches it and files it under "unusable journey".</p>
+      <p>Naming the exception exposes it immediately, even before you spot the typo:</p>
+      <pre><code>    except ValueError:</code></pre>
+      <pre class="output"><code>NameError: name 'enrty' is not defined</code></pre>
+      <p class="note">A bare <code>except</code> reports your bugs and your expected failures identically. The dangerous part is not the crash, it is the absence of one: a clean run, a plausible number, and a conclusion that happens to be wrong. Name the exception you expect, and let everything else stop the program.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section D: Modelling a route</h2>
+
+<div class="exercise">
+  <h3>Exercise 6</h3>
+  <p>A route is a name and a list of journey times that belong together. Write a class <code>Route</code> holding both, with a method <code>typical()</code> returning the median journey time and a method <code>summary()</code> returning a one-line description. Create both routes and print a summary for each.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Line 20: 12 journeys, typical 20.5 min
+Line 31: 11 journeys, typical 16.0 min</code></pre>
+  <p class="hint">Hint: <code>import statistics as stats</code> and use <code>stats.median</code>. Have <code>summary()</code> call <code>self.typical()</code> rather than repeat the calculation.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>import statistics as stats
+
+class Route:
+    def __init__(self, name, times):
+        self.name = name
+        self.times = times
+
+    def typical(self):
+        return stats.median(self.times)
+
+    def summary(self):
+        return (f"{self.name}: {len(self.times)} journeys, "
+                f"typical {self.typical()} min")
+
+line20 = Route("Line 20", times_20)
+line31 = Route("Line 31", times_31)
+
+for route in [line20, line31]:
+    print(route.summary())</code></pre>
+      <p class="note">The class keeps each name attached to its own times, which a pair of loose lists could not. Once both routes are objects, one loop handles either, and adding a third line later costs one line of code.</p>
+      <p class="note">Read the output, because it is the first real result of the day. Line 31's typical journey is <strong>four and a half minutes faster</strong> than Line 20's. On this evidence Line 31 is the better line. Hold on to that, because Section E is about to complicate it.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section E: Summarising both routes</h2>
+<p>Three measurements, run on both routes each time. Watch what they disagree about.</p>
+
+<div class="exercise">
+  <h3>Exercise 7</h3>
+  <p>Print the mean, median and mode of each route's journey times.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Line 20: mean 20.7, median 20.5, mode 20.0
+Line 31: mean 22.1, median 16.0, mode 16.0</code></pre>
+  <p>Something here contradicts what you concluded in Exercise 6. What, and why?</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>for route in [line20, line31]:
+    d = route.times
+    print(f"{route.name}: mean {stats.mean(d):.1f}, "
+          f"median {stats.median(d)}, mode {stats.mode(d)}")</code></pre>
+      <p><strong>The two measures point opposite ways.</strong> By median, Line 31 is far quicker: 16.0 against 20.5. By mean, Line 31 is the <em>slower</em> line: 22.1 against 20.7.</p>
+      <p class="note">Both are correct, and they answer different questions. The median answers "what happens on a normal day", and Line 31 wins comfortably. The mean answers "what happens across all days added together", and Line 31 loses, because a few journeys were very bad indeed.</p>
+      <p class="note">Publish the median and Line 31 looks excellent; publish the mean and it looks poor. Neither is a lie, and choosing between them without saying which you chose is how statistics gets a bad name.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 8</h3>
+  <p>Print the range, variance and standard deviation for each route.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Line 20: range 4.0, variance 1.39, std dev 1.18
+Line 31: range 37.0, variance 157.90, std dev 12.57</code></pre>
+  <p class="hint">Hint: <code>stats.pvariance</code> and <code>stats.pstdev</code> use the population formula from the lecture.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>for route in [line20, line31]:
+    d = route.times
+    print(f"{route.name}: range {max(d) - min(d)}, "
+          f"variance {stats.pvariance(d):.2f}, std dev {stats.pstdev(d):.2f}")</code></pre>
+      <p class="note">This is the first measurement that is not close. Line 20's journeys sit within about a minute of each other; Line 31's spread over twelve and a half minutes, more than ten times as much, on the line whose typical journey is the <em>shorter</em> of the two.</p>
+      <p class="note">Quote the standard deviation, not the variance. 12.57 is in minutes, the same unit as the data. The variance, 157.90, is in squared minutes, which nobody can picture: squaring is a step in the method, and the square root at the end undoes it.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 9</h3>
+  <p>Use this helper, which returns Q1 and Q3 as the median of the lower and upper halves:</p>
+  <pre><code>def quartiles(data):
+    ordered = sorted(data)
+    n = len(ordered)
+    half = n // 2
+    lower = ordered[:half]
+    if n % 2 == 0:
+        upper = ordered[half:]
+    else:
+        upper = ordered[half + 1:]
+    return stats.median(lower), stats.median(upper)</code></pre>
+  <p>For each route, print the five-number summary with the IQR, then the 1.5 &times; IQR fences and any journeys falling outside them.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Line 20: min 19.0, Q1 20.0, median 20.5, Q3 21.5, max 23.0, IQR 1.5
+         fences 17.75 to 23.75, outliers []
+Line 31: min 15.0, Q1 16.0, median 16.0, Q3 18.0, max 52.0, IQR 2.0
+         fences 13.0 to 21.0, outliers [45.0, 52.0]</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>for route in [line20, line31]:
+    d = route.times
+    q1, q3 = quartiles(d)
+    iqr = q3 - q1
+    low = q1 - 1.5 * iqr
+    high = q3 + 1.5 * iqr
+    outliers = [x for x in d if x &lt; low or x &gt; high]
+    print(f"{route.name}: min {min(d)}, Q1 {q1}, median {stats.median(d)}, "
+          f"Q3 {q3}, max {max(d)}, IQR {iqr}")
+    print(f"         fences {low} to {high}, outliers {outliers}")</code></pre>
+      <p class="note">Read each summary as a shape, using the gaps. <strong>Line 20</strong> is nearly symmetric and lives entirely in a four-minute band. <strong>Line 31</strong> is violently lopsided: Q1 and the median are the same value, from median to Q3 is two minutes, and from Q3 to the maximum is <strong>thirty-four</strong>.</p>
+      <p class="note">The IQRs are nearly equal, 1.5 against 2.0, so the middle half of Line 31 is as tightly packed as Line 20's. Its whole problem is in the tail, and the fences name it exactly: two journeys, at 45 and 52 minutes, against a typical journey of 16.</p>
+      <p class="note">Because Q1 and Q3 are positions in the sorted order, the outliers barely move the fences that catch them. A fence built from the mean and standard deviation would sit at 22.1 plus two lots of 12.57, which is 47.2, and the 45-minute journey would slip through it, having helped inflate the very number meant to catch it.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section F: Answering the brief</h2>
+
+<div class="exercise">
+  <h3>Exercise 10</h3>
+  <p>Write the answer to the brief in three or four sentences, as you would send it to the analyst. It has to name which line is less reliable, say whether the problem is the typical journey or the occasional disaster, and quote the numbers that justify both claims.</p>
+  <p class="hint">Hint: you have everything you need. The difficulty is choosing which measures to quote and which to leave out.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <p>Something close to this:</p>
+      <p><em>Line 31 is the less reliable of the two, but not because it is slow. Its typical journey takes 16.0 minutes against Line 20's 20.5, and the middle half of its journeys is as tightly grouped as Line 20's, with an IQR of 2.0 against 1.5. The problem is entirely in the tail: two of eleven journeys took 45 and 52 minutes, pulling its mean up to 22.1 and its standard deviation to 12.57, against 20.7 and 1.18 for Line 20. Line 20 is consistently a little slower and never once unusual; Line 31 is usually the faster trip and occasionally three times its normal length.</em></p>
+      <p class="note">Notice what the answer does with the mean. It neither hides it nor leads with it: it reports the mean and median together, because the gap between them <em>is</em> the finding. Quoting either alone would have given a defensible-sounding but misleading answer.</p>
+      <p class="note">Notice also what the data cannot tell you. Eleven and twelve journeys on one Tuesday is not enough to know whether Line 31 is like this every day or whether you caught a bad afternoon. The honest version of this answer asks for more days of logging, and how much data you would need is a question the next lecture starts to answer.</p>
+    </div>
+  </details>
+</div>
+
+<hr>
+
+<h2>Troubleshooting</h2>
+<table>
+  <thead><tr><th>Error or symptom</th><th>Likely cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td>Prompt does not show <code>(.venv)</code></td><td>Activation did not run. Check you are in the folder containing <code>.venv</code> and that the command matches your system.</td></tr>
+    <tr><td><code>TypeError: ... 'NoneType' and ...</code></td><td>A function printed its result instead of returning it. Add a <code>return</code>.</td></tr>
+    <tr><td>Every entry is reported as unusable</td><td>A bare <code>except</code> is catching a typo of your own. Write <code>except ValueError:</code> and read the error it lets through.</td></tr>
+    <tr><td><code>ValueError: could not convert string to float</code></td><td>Something in the entry is not a digit: a leftover unit, a stray space, or a decimal comma. Print the cleaned string before the <code>float()</code> call.</td></tr>
+    <tr><td><code>NameError</code> inside a class method</td><td>Reaching an attribute needs <code>self.</code> in front of it.</td></tr>
+    <tr><td><code>TypeError: __init__() missing 1 required positional argument</code></td><td>An instance was created without all its attributes. Check the arguments against the <code>__init__</code> line.</td></tr>
+    <tr><td>A median prints as <code>20.5</code> and another as <code>16.0</code></td><td>Not an error. An even-length list averages the middle two values; an odd-length one returns a single value.</td></tr>
+  </tbody>
+</table>
+
+<h2>Quick Reference: The statistics module</h2>
+<table>
+  <thead><tr><th>Call</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><code>stats.mean(data)</code></td><td>The arithmetic mean, sensitive to extreme values</td></tr>
+    <tr><td><code>stats.median(data)</code></td><td>The middle value, unaffected by extreme values</td></tr>
+    <tr><td><code>stats.mode(data)</code></td><td>The most frequent value</td></tr>
+    <tr><td><code>stats.pvariance(data)</code></td><td>Variance, in squared units</td></tr>
+    <tr><td><code>stats.pstdev(data)</code></td><td>Standard deviation, in the original units</td></tr>
+    <tr><td><code>max(data) - min(data)</code></td><td>The range</td></tr>
+    <tr><td><code>sorted(data)</code></td><td>A sorted copy, leaving the original untouched</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

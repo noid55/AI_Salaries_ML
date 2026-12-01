@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Types and Sources</title>
+<style>
+  :root{
+    --crimson:#D43A63;
+    --crimson-d:#B32E52;
+    --ink:#2D3138;
+    --head:#33363E;
+    --grey:#6B7280;
+    --line:#E4E4E9;
+    --wash:#F7F7F9;
+    --code:#F1F1F5;
+    --disp:'Oswald','Avenir Next Condensed','HelveticaNeue-CondensedBold',
+           'Arial Narrow','Franklin Gothic Medium',Arial,sans-serif;
+    --sans:Calibri, Arial, sans-serif;
+    --math:'Cambria Math','Cambria','Georgia','Times New Roman',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#3A3D45;font-family:var(--sans);color:var(--ink);
+    overflow:hidden;display:flex;align-items:center;justify-content:center;
+  }
+  #stage{position:relative;width:1280px;height:720px;transform-origin:center center;flex:0 0 auto}
+
+  .slide{
+    position:absolute;inset:0;background:#fff;
+    padding:46px 66px 58px 66px;
+    display:none;flex-direction:column;overflow:hidden;
+  }
+  .slide.active{display:flex}
+
+  h1{font-family:var(--disp);font-weight:500;font-size:70px;line-height:1.05;color:#fff}
+  h2{font-family:var(--disp);font-weight:400;font-size:36px;line-height:1.15;color:var(--head);
+     border-bottom:3px solid var(--crimson);padding-bottom:9px;margin-bottom:20px}
+  h3{font-family:var(--disp);font-weight:400;font-size:21px;color:var(--head);margin-bottom:6px}
+  p{font-size:21px;line-height:1.5;max-width:72ch}
+  p+p{margin-top:12px}
+  .small{font-size:17px;color:var(--grey);line-height:1.45;max-width:80ch}
+  strong{font-weight:bold;color:var(--head)}
+  em{font-style:italic}
+
+  ul{list-style:none;max-width:74ch}
+  li{position:relative;padding-left:21px;font-size:20px;line-height:1.45;margin-bottom:9px}
+  li:before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--crimson)}
+
+  pre{background:var(--code);border-left:4px solid var(--crimson);border-radius:4px;
+      padding:14px 18px;font-size:18px;line-height:1.45;overflow:auto}
+  code{font-family:"Courier New",monospace}
+  p code, li code, td code, .kt code{background:var(--code);padding:1px 5px;border-radius:3px;font-size:.92em}
+  .out{background:#fff;border:1px solid var(--line);border-left:4px solid #B9BCC4;
+       border-radius:4px;padding:13px 18px;font-size:18px;line-height:1.45;
+       font-family:"Courier New",monospace;color:var(--grey)}
+  .lbl{font-family:var(--disp);font-weight:400;font-size:13px;color:var(--grey);
+       letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+  .data{background:var(--wash);border:1px solid var(--line);border-left:4px solid var(--crimson);
+        border-radius:4px;padding:12px 18px;font-family:"Courier New",monospace;
+        font-size:19px;color:var(--head)}
+  .fbox{background:var(--wash);border:1px solid var(--line);border-radius:4px;
+        padding:10px 16px;display:inline-block}
+
+  .body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+  .body.mid{justify-content:center}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+  .cols.w40{grid-template-columns:1.15fr .85fr}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:start}
+
+  table.t{width:100%;border-collapse:collapse;margin-top:6px}
+  table.t th{background:var(--crimson);color:#fff;font-family:var(--disp);font-weight:400;
+             letter-spacing:.06em;padding:8px 14px;text-align:left;font-size:16px}
+  table.t td{padding:7px 14px;border-bottom:1px solid var(--line);font-size:19px}
+  table.t tr:nth-child(even) td{background:var(--wash)}
+  table.t td.n{font-family:"Courier New",monospace}
+
+  .tagline{display:inline-block;align-self:flex-start;background:var(--crimson);color:#fff;
+           font-family:var(--disp);font-weight:400;font-size:14px;letter-spacing:.1em;
+           text-transform:uppercase;padding:4px 15px;margin-bottom:12px}
+
+  .choices{list-style:none;max-width:none;margin-top:8px}
+  .choices li{padding-left:46px;margin-bottom:13px;font-size:20px;line-height:1.4}
+  .choices li:before{
+    content:attr(data-k);position:absolute;left:0;top:-3px;width:30px;height:30px;
+    background:#fff;border:2px solid var(--crimson);border-radius:50%;color:var(--crimson);
+    font-family:var(--disp);font-weight:500;font-size:16px;text-align:center;line-height:27px;
+  }
+  .choices li code{font-size:19px}
+  .choices.compact li{margin-bottom:9px;font-size:19px}
+  .choices li.ok{font-weight:bold;color:var(--head)}
+  .choices li.ok:before{background:var(--crimson);color:#fff}
+  .choices li.dim{color:#9CA0AA}
+  .choices li.dim:before{border-color:#C9CCD4;color:#C9CCD4}
+  .choices li.dim code{background:#F5F5F8;color:#9CA0AA}
+
+  .key{display:flex;align-items:center;gap:20px;margin-bottom:18px;
+       background:var(--wash);border:1px solid var(--line);border-left:4px solid var(--crimson);
+       border-radius:4px;padding:14px 22px}
+  .kl{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--crimson);color:#fff;
+      font-family:var(--disp);font-weight:500;font-size:27px;display:flex;
+      align-items:center;justify-content:center}
+  .kt{font-size:24px;line-height:1.3;color:var(--head)}
+  .kt code{font-size:20px;background:#EAEAEF}
+
+  .foot{position:absolute;left:66px;right:66px;bottom:22px;display:flex;
+        justify-content:space-between;align-items:baseline;font-size:12px;color:#9CA0AA;
+        font-family:var(--disp);letter-spacing:.08em;text-transform:uppercase;
+        border-top:1px solid var(--line);padding-top:8px}
+  .foot .fnum{font-variant-numeric:tabular-nums}
+
+  .title-slide{padding:0}
+  .title-slide.active{display:block}
+  .title-slide .banner{position:absolute;top:0;left:0;right:0;height:58%;
+    background:var(--crimson);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:0 60px}
+  .title-slide h1{font-family:var(--disp);font-weight:700;font-size:78px;
+    line-height:1;color:#fff;text-align:center}
+  .title-slide .course{font-family:var(--disp);font-weight:700;font-size:46px;
+    line-height:1.1;color:#fff;text-align:center;margin-top:14px}
+  .title-slide .notch{position:absolute;top:58%;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:32px solid transparent;border-right:32px solid transparent;
+    border-top:30px solid var(--crimson)}
+  .title-slide .topic{position:absolute;top:calc(58% + 84px);left:0;right:0;
+    text-align:center;font-family:var(--disp);font-weight:400;font-size:50px;
+    line-height:1.15;color:var(--head);padding:0 80px}
+  .title-slide .foot{border-top:none;color:#B9BCC4}
+
+  .section-slide{background:var(--crimson);justify-content:center}
+  .section-slide h2{color:#fff;border-bottom:none;font-size:52px;margin-bottom:14px;padding-bottom:0}
+  .section-slide p{color:#FBE4EB;font-size:21px}
+  .section-slide .kick{font-family:var(--disp);font-size:15px;letter-spacing:.2em;
+    text-transform:uppercase;color:#F6C2D2;margin-bottom:16px}
+  .section-slide .foot{border-top:1px solid rgba(255,255,255,.28);color:#F0B9CB}
+
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--crimson);z-index:50;transition:width .18s}
+  #help{position:fixed;top:10px;right:14px;color:#9CA0AA;font-size:12px;letter-spacing:.06em;z-index:50}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;background:#26282E;
+         color:#E4E4E9;padding:14px 24px;font-size:15px;line-height:1.55;border-top:3px solid var(--crimson);
+         display:none;z-index:60}
+  #notes.show{display:block}
+  #notes b{color:#F0A0B8}
+
+  .frag{opacity:0;transition:opacity .28s ease}
+  .frag.on{opacity:1}
+  .stepdot{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+           display:flex;gap:6px;z-index:50}
+  .stepdot i{width:7px;height:7px;border-radius:50%;background:#C9CCD4;display:block}
+  .stepdot i.on{background:var(--crimson)}
+  .iqbtns{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .iqbtn{font-family:var(--disp);font-weight:400;font-size:14px;letter-spacing:.06em;text-transform:uppercase;
+         color:var(--crimson);background:#fff;border:2px solid var(--crimson);border-radius:3px;
+         padding:5px 14px;cursor:pointer}
+  .iqbtn:hover{background:var(--crimson);color:#fff}
+  .iqhint{font-size:15px;color:var(--grey);margin-left:auto}
+  .noprint{}
+  @media print{
+    .noprint,.stepdot{display:none!important}
+    .frag{opacity:1!important}
+    body{background:#fff;overflow:visible;display:block}
+    #stage{transform:none!important}
+    .slide{display:flex!important;position:relative;page-break-after:always}
+    .title-slide{display:block!important}
+    #progress,#help,#notes{display:none!important}
+  }
+
+  .sliders{display:flex;gap:38px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .sliders label{display:flex;align-items:center;gap:12px;font-family:var(--disp),Arial,sans-serif;
+                 font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+  .sliders input[type=range]{width:300px;accent-color:var(--crimson);cursor:pointer}
+  .sliders b{font-family:var(--sans),Arial,sans-serif;font-size:19px;color:var(--head);
+             text-transform:none;letter-spacing:0;min-width:64px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="help">&larr; &rarr; step &nbsp;&middot;&nbsp; &uarr; &darr; slide &nbsp;&middot;&nbsp; N notes &nbsp;&middot;&nbsp; F full screen</div>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide title-slide active" data-notes="First lecture of the applied block. Everything from here needs data that actually exists, so today is about what data is and where it comes from.">
+  <div class="banner">
+    <h1>DATA3800</h1>
+    <div class="course">Introduction to Data Science with Scripting</div>
+  </div>
+  <div class="notch"></div>
+  <div class="topic">Data Types and Sources</div>
+  <div class="foot"><span>DATA3800</span><span class="fnum">1</span></div>
+</section>
+<!-- 2 -->
+<section class="slide" data-notes="Two halves. Types first, then storage and sources. The Python is at the end of the second half.">
+  <h2>What we cover today</h2>
+  <div class="body mid">
+    <ul>
+      <li><strong>Two questions</strong> decide what you may do with any variable, and we answer both.</li>
+      <li><strong>Structure and format</strong> determine how data reaches you, from flat CSV to nested JSON.</li>
+      <li><strong>Sources</strong> range from open portals to APIs, and each brings its own failure mode.</li>
+      <li><strong>Python</strong> reads both formats today using nothing but the standard library.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">2</span></div>
+</section>
+<!-- 3 -->
+<section class="slide" data-notes="Short bridge. The statistics block took clean numbers for granted; this block asks where they come from.">
+  <h2>Where we left off</h2>
+  <div class="body mid">
+    <ul>
+      <li>Descriptive statistics told us where a dataset sits and how far it spreads.</li>
+      <li>Probability gave us a way to reason about uncertainty before seeing an outcome.</li>
+      <li>Distributions and the central limit theorem explained why averages behave predictably.</li>
+      <li>Every one of those methods assumed the data had already arrived in usable form, and that assumption is what today removes.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">3</span></div>
+</section>
+<!-- 4 -->
+<section class="slide section-slide" data-notes="Part one. The taxonomy, but framed around what each type permits.">
+  <div class="kick">Part one</div>
+  <h2>What kind of data is this?</h2>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">4</span></div>
+</section>
+<!-- 5 -->
+<section class="slide" data-notes="Anchor dataset. Real, open, local, and it contains every type we need. Flag the String identifier now and come back to it on the numbers-that-are-not-numbers slide.">
+  <h2>Data set for this lecture</h2>
+  <div class="body">
+    <p>Oslo Bysykkel publishes every trip taken on the city bike system as open data under the Norwegian Licence for Open Government Data. The same system is available as a flat file of completed trips and as a live feed of station occupancy.</p>
+    <table class="t" style="margin-top:12px">
+      <thead><tr><th style="width:34%">Column</th><th style="width:22%">Documented as</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>started_at</code>, <code>ended_at</code></td><td>Timestamp</td><td>When the trip began and ended</td></tr>
+        <tr><td><code>duration</code></td><td>Integer</td><td>Trip length in seconds</td></tr>
+        <tr><td><code>start_station_id</code></td><td class="n">String</td><td>Identifier for the station</td></tr>
+        <tr><td><code>start_station_name</code></td><td>String</td><td>Bjørvika, Grünerløkka, Tøyen</td></tr>
+        <tr><td><code>start_station_latitude</code></td><td>Decimal</td><td>Position in WGS84</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:10px">Note the third row. The station identifier is published as text rather than as a number.</p>
+    <p class="small" style="margin-top:8px">Both datasets are free to download and use:<br>
+      <code>oslobysykkel.no/en/open-data</code> &nbsp;&middot;&nbsp;
+      <code>oslobysykkel.no/en/open-data/historical</code> &nbsp;&middot;&nbsp;
+      <code>oslobysykkel.no/en/open-data/realtime</code></p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">5</span></div>
+</section>
+
+<section class="slide" data-notes="Real rows from the published file. Three things to draw out: the timestamp is UTC so these are actually just after midnight in Oslo, the identifiers are plain integers with no leading zeros, and the station name and description repeat on every single row.">
+  <h2>The data as it actually arrives</h2>
+  <div class="body">
+    <p class="small">The first rows of a published trip file.</p>
+    <table class="t" style="margin-top:4px;font-size:13.5px;line-height:1.25">
+      <thead><tr>
+        <th>started_at</th><th>duration</th><th>start_station_id</th>
+        <th>start_station_name</th><th>start_station_description</th>
+      </tr></thead>
+      <tbody>
+        <tr><td><code>2026-07-31 22:00:00.651000+00:00</code></td><td class="n">370</td><td class="n">403</td><td>Parkveien</td><td>ved trikkestoppet</td></tr>
+        <tr><td><code>2026-07-31 22:01:01.579000+00:00</code></td><td class="n">266</td><td class="n">390</td><td>Saga Kino</td><td>langs Olav Vs gate</td></tr>
+        <tr><td><code>2026-07-31 22:01:03.142000+00:00</code></td><td class="n">102</td><td class="n">460</td><td>Botanisk Hage s&oslash;r</td><td>ved Jens Bjelkes gate</td></tr>
+        <tr><td><code>2026-07-31 22:01:03.389000+00:00</code></td><td class="n">659</td><td class="n">476</td><td>Edvard Storms gate</td><td>ved Pilestredet</td></tr>
+        <tr><td><code>2026-07-31 22:01:06.709000+00:00</code></td><td class="n">589</td><td class="n">390</td><td>Saga Kino</td><td>langs Olav Vs gate</td></tr>
+      </tbody>
+    </table>
+    <ul class="tight" style="margin-top:8px">
+      <li><strong>The timestamps end in <code>+00:00</code>, so they are recorded in UTC</strong> rather than in local Oslo time.</li>
+      <li><strong>The identifiers look like plain integers,</strong> yet the documentation publishes that column as text, because an identifier is a label rather than a quantity.</li>
+      <li><strong>The station name and description repeat on every row.</strong> Saga Kino appears twice in these five rows alone, and the same description is written out each time.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">6</span></div>
+</section>
+<!-- 6 -->
+<section class="slide" data-notes="This is the spine of part one. Say it plainly: type constrains method. Everything else on the taxonomy follows from this.">
+  <h2>The type decides what you may do</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Averaging a duration is meaningful,</strong> because seconds add up and a total divided by a count answers a real question.</li>
+      <li><strong>Averaging a station name is not,</strong> because there is no arithmetic that turns Tøyen and Bjørvika into a third station.</li>
+      <li><strong>The same applies to charts.</strong> A histogram needs a variable with genuine numeric spacing, while a bar chart counts categories.</li>
+    </ul>
+    <p style="margin-top:6px">Before computing anything, the useful question is what kind of variable is in front of you, because that decides which of the summaries from the statistics block are even available.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">7</span></div>
+</section>
+<!-- 7 -->
+<section class="slide" data-notes="The correction to how this is usually taught. Insist on two separate questions; students who merge them pick the wrong plot later.">
+  <h2>Every variable answers two questions</h2>
+  <div class="body">
+    <div class="key" style="margin-top:4px">
+      <div class="kl">1</div>
+      <div class="kt"><strong>What scale is it measured on?</strong> &nbsp;<span style="font-size:17px;color:var(--grey)">nominal, ordinal, interval or ratio</span></div>
+    </div>
+    <div class="key frag" style="margin-top:12px">
+      <div class="kl">2</div>
+      <div class="kt"><strong>Can it take any value, or only separate ones?</strong> &nbsp;<span style="font-size:17px;color:var(--grey)">continuous or discrete</span></div>
+    </div>
+    <p style="margin-top:16px">These two questions are <strong>independent</strong>. Knowing the scale does not tell you whether the variable is discrete, and knowing that it is discrete does not tell you the scale. A trip duration in whole seconds is measured on a ratio scale and is discrete at the same time.</p>
+    <p class="small">Treating these as one question is a common shortcut, and it produces the wrong chart often enough to be worth separating properly.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">8</span></div>
+</section>
+
+<section class="slide" data-notes="The map before the territory. Walk the left column, then press once to bring in the right. Absolute is a special case of ratio rather than a fifth idea, so say so in passing if anyone asks why the scales are sometimes counted as four.">
+  <h2>The two families of data</h2>
+  <div class="body">
+    <div class="cols">
+      <div>
+        <h3>Categorical, or qualitative</h3>
+        <ul class="tight">
+          <li><strong>Nominal.</strong> The categories have no natural ordering, and there may be two of them or a great many. Fruit is banana, mango or pineapple; colour is red, yellow or purple; a bysykkel station is Bjørvika or Tøyen.</li>
+          <li><strong>Ordinal.</strong> The categories carry an order that matters, although the spacing between them cannot be measured. A size runs small, medium, large, XL, and a membership tier runs bronze, silver, gold.</li>
+        </ul>
+      </div>
+      <div class="frag">
+        <h3>Numerical, or quantitative</h3>
+        <ul class="tight">
+          <li><strong>Interval.</strong> The values are numeric and evenly spaced, but the zero point is a convention rather than an absence. Temperature in Celsius and Fahrenheit behaves this way, and so does longitude.</li>
+          <li><strong>Ratio.</strong> The values are evenly spaced and zero means none of the quantity, so ratios are meaningful. Age, distance and a trip duration all qualify.</li>
+          <li><strong>Absolute.</strong> The values count the members of a set, and the unit is fixed because a count cannot be rescaled. The number of bikes standing at a station is one.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">9</span></div>
+</section>
+<!-- 8 -->
+<section class="slide" data-notes="Damage grading is the ordinal example. Ask what the gap between Moderate and Severe would even be measured in.">
+  <h2>Categorical data: nominal and ordinal</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Nominal variables are labels with no order.</strong> The column <code>start_station_name</code> is nominal, because Tøyen is neither greater nor less than Majorstuen. Payment method and municipality behave the same way.</li>
+      <li><strong>Ordinal variables have an order but no measurable spacing.</strong> If a returned bike is graded Minor, Moderate or Severe damage, the grades clearly rank, yet the distance from Minor to Moderate cannot be assumed equal to the distance from Moderate to Severe.</li>
+    </ul>
+    <p class="small" style="margin-top:6px">The practical consequence is that ordinal data may be sorted and may have a median, while nominal data supports neither.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">10</span></div>
+</section>
+<!-- 9 -->
+<section class="slide" data-notes="Hands up per option. The distractors are one nominal and two numeric.">
+  <span class="tagline">Question 1</span>
+  <h2>Which of these is ordinal?</h2>
+  <div class="body mid">
+    <ul class="choices">
+      <li data-k="A">The course code of a subject, such as DATA3800</li>
+      <li data-k="B">The number of credits a course carries</li>
+      <li data-k="C">The grade awarded on an exam, from A to F</li>
+      <li data-k="D">The score in points that produced that grade</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">11</span></div>
+</section>
+<!-- 10 -->
+<section class="slide" data-notes="The missing spacing is the whole point. Do not let them define ordinal as just categories with numbers attached.">
+  <span class="tagline">Answer</span>
+  <h2>Which of these is ordinal?</h2>
+  <div class="body">
+    <ul class="choices compact">
+      <li data-k="A" class="dim">The course code of a subject, such as DATA3800</li>
+      <li data-k="B" class="dim">The number of credits a course carries</li>
+      <li data-k="C" class="ok">The grade awarded on an exam, from A to F</li>
+      <li data-k="D" class="dim">The score in points that produced that grade</li>
+    </ul>
+    <p style="margin-top:12px">The grades have a genuine order, since A is better than B and F is the worst, so they can be sorted and a median grade exists. Nothing says that the step from A to B is the same size as the step from D to E, however, and the point ranges behind those letters are usually of different widths. That missing spacing is exactly what separates ordinal from the numeric scales.</p>
+    <p class="small">Options C and D describe the same exam. The points are numeric and may be averaged, whereas the letters may not, which is worth remembering the next time someone averages a set of grades. The course code is nominal despite being written partly in digits, and credits are numeric.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">12</span></div>
+</section>
+<!-- 11 -->
+<section class="slide" data-notes="Longitude is the strong example because it sits in the same file as duration. Celsius is the usual textbook one and can be mentioned in passing.">
+  <h2>Numerical data: interval and ratio</h2>
+  <div class="body">
+    <ul>
+      <li><strong>A ratio scale has a true zero,</strong> where zero means none of the quantity. The column <code>duration</code> is a ratio variable, because zero seconds means no trip occurred, so a 600 second trip really is twice a 300 second trip.</li>
+      <li><strong>An interval scale has no true zero,</strong> because its zero point is a convention. Longitude is the clearest case in this dataset, since zero degrees runs through Greenwich by international agreement rather than by nature.</li>
+    </ul>
+    <div class="key" style="margin-top:12px">
+      <div class="kl">0</div>
+      <div class="kt"><strong>The test.</strong> Ask whether zero means "none of it". If it does, ratios are meaningful, and if it does not, only differences are.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">13</span></div>
+</section>
+<!-- 12 -->
+<section class="slide" data-notes="Most will say both. The longitude claim is the trap.">
+  <span class="tagline">Question 2</span>
+  <h2>Which comparison is legitimate?</h2>
+  <div class="body mid">
+    <p style="margin-bottom:14px">Consider two statements about the bysykkel data. Which of them is meaningful?</p>
+    <ul class="choices">
+      <li data-k="A">A 600 second trip is twice as long as a 300 second trip</li>
+      <li data-k="B">A station at longitude 10.7 is twice as far east as one at 5.35</li>
+      <li data-k="C">Both statements are meaningful</li>
+      <li data-k="D">Neither statement is meaningful</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">14</span></div>
+</section>
+<!-- 13 -->
+<section class="slide" data-notes="Make the point that shifting the zero changes ratios but not differences. That is what distinguishes the two scales.">
+  <span class="tagline">Answer</span>
+  <h2>Which comparison is legitimate?</h2>
+  <div class="body">
+    <ul class="choices compact">
+      <li data-k="A" class="ok">A 600 second trip is twice as long as a 300 second trip</li>
+      <li data-k="B" class="dim">A station at longitude 10.7 is twice as far east as one at 5.35</li>
+      <li data-k="C" class="dim">Both statements are meaningful</li>
+      <li data-k="D" class="dim">Neither statement is meaningful</li>
+    </ul>
+    <p style="margin-top:12px">Duration has a true zero, so the ratio holds. Longitude does not, because the prime meridian was placed at Greenwich by agreement, and moving that reference point would change every ratio while leaving the actual geography untouched.</p>
+    <p class="small">Differences on an interval scale remain perfectly valid. The distance between two longitudes is real, and only the ratio is meaningless.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">15</span></div>
+</section>
+<!-- 14 -->
+<section class="slide" data-notes="The explicit fix. A ratio variable can be discrete, and that combination is the one people miss: duration in whole seconds is measured on a ratio scale and is discrete at the same time.">
+  <h2>Discrete or continuous</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Discrete variables take separate values that can be listed.</strong> The field <code>num_bikes_available</code> counts bikes, and no station holds 3.5 of them.</li>
+      <li><strong>Continuous variables can take any value in a range.</strong> A station latitude is continuous, limited only by how many decimal places are recorded.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">16</span></div>
+</section>
+<!-- 15 -->
+<section class="slide" data-notes="The reference slide. Walk down the left column and show that each row inherits everything above it.">
+  <h2>The four scales at a glance</h2>
+  <div class="body">
+    <table class="t" style="margin-top:4px">
+      <thead><tr><th style="width:16%">Scale</th><th style="width:26%">What it supports</th><th style="width:22%">Typical summary</th><th>Example here</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Nominal</strong></td><td>Equality only</td><td>Mode, counts</td><td><code>start_station_name</code></td></tr>
+        <tr><td><strong>Ordinal</strong></td><td>Equality and order</td><td>Mode, median</td><td>Damage grade</td></tr>
+        <tr><td><strong>Interval</strong></td><td>Order and differences</td><td>Mode, median, mean</td><td>Longitude</td></tr>
+        <tr><td><strong>Ratio</strong></td><td>Differences and ratios</td><td>All of the above</td><td><code>duration</code></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">Each row adds one capability to the row above it, and nothing is ever taken away. That cumulative structure is why the scale of a variable is worth establishing before any summary is computed.</p>
+    <p class="small">Counts sit in the bottom row, since the absolute scale introduced earlier is a ratio scale whose unit happens to be fixed.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">17</span></div>
+</section>
+<!-- 16 -->
+<section class="slide" data-notes="Ties straight back to Statistics Part 1. The answer is the one summary that needs no ordering.">
+  <span class="tagline">Question 3</span>
+  <h2>Which summary is valid?</h2>
+  <div class="body mid">
+    <p style="margin-bottom:14px">Which of these can legitimately be computed for <code>start_station_name</code>?</p>
+    <ul class="choices">
+      <li data-k="A">The mean</li>
+      <li data-k="B">The median</li>
+      <li data-k="C">The mode</li>
+      <li data-k="D">The standard deviation</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">18</span></div>
+</section>
+<!-- 17 -->
+<section class="slide" data-notes="Connect to the mean/median/mode lecture explicitly. The mode survives here precisely because it assumes least.">
+  <span class="tagline">Answer</span>
+  <h2>Which summary is valid?</h2>
+  <div class="body">
+    <ul class="choices compact">
+      <li data-k="A" class="dim">The mean</li>
+      <li data-k="B" class="dim">The median</li>
+      <li data-k="C" class="ok">The mode</li>
+      <li data-k="D" class="dim">The standard deviation</li>
+    </ul>
+    <p style="margin-top:12px">The mode is simply the most frequent value, so it needs nothing more than the ability to tell two labels apart. The busiest departure station is a perfectly good answer to a real question.</p>
+    <p class="small">The median requires the values to be sortable, and the mean and standard deviation require arithmetic, so all three are unavailable on a nominal variable.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">19</span></div>
+</section>
+<!-- 18 -->
+<section class="slide" data-notes="The leading zero is the memorable part. Postnummer 0170 is a real Oslo code and it breaks in Excel in front of them.">
+  <h2>Numbers that are not numbers</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Oslo Bysykkel publishes the station identifier as text,</strong> and that is a deliberate choice rather than an oversight, because an identifier is a label that happens to be written with digits.</li>
+      <li><strong>Norwegian postal codes lose their meaning when treated as numbers,</strong> since 0170 in central Oslo becomes 170 the moment a spreadsheet decides the column is numeric.</li>
+      <li><strong>A fødselsnummer is eleven digits and never arithmetic,</strong> and the same holds for phone numbers, order references and account numbers.</li>
+    </ul>
+    <div class="key" style="margin-top:12px">
+      <div class="kl">?</div>
+      <div class="kt"><strong>The test.</strong> Ask whether adding two of these values, or averaging them, would answer any question at all. If not, the column is nominal and belongs in text.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">20</span></div>
+</section>
+<!-- 19 -->
+<section class="slide" data-notes="Five minutes in pairs. The identifier and the timestamp are the two that cause argument.">
+  <span class="tagline">Class exercise</span>
+  <h2>Classify these columns</h2>
+  <div class="body">
+    <p class="small">For each column from the bysykkel data, give the scale, say whether it is discrete or continuous, and name one summary that is valid.</p>
+    <ul style="margin-top:12px">
+      <li><code>duration</code>, the length of a trip in seconds</li>
+      <li><code>start_station_name</code>, the station a trip began from</li>
+      <li><code>start_station_id</code>, the identifier published as text</li>
+      <li><code>start_station_latitude</code>, the position in WGS84</li>
+      <li><code>num_bikes_available</code>, bikes currently docked at a station</li>
+      <li><code>started_at</code>, the timestamp the trip began</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">21</span></div>
+</section>
+<!-- 20 -->
+<section class="slide" data-notes="Timestamps as interval is the subtle row. Year zero is a convention, so 2026 is not twice 1013.">
+  <span class="tagline">Solution</span>
+  <h2>Classify these columns</h2>
+  <div class="body">
+    <table class="t">
+      <thead><tr><th style="width:30%">Column</th><th style="width:18%">Scale</th><th style="width:22%">Discrete or continuous</th><th>Valid summary</th></tr></thead>
+      <tbody>
+        <tr><td><code>duration</code></td><td>Ratio</td><td>Discrete, whole seconds</td><td>Mean, median, mode</td></tr>
+        <tr><td><code>start_station_name</code></td><td>Nominal</td><td>Discrete</td><td>Mode only</td></tr>
+        <tr><td><code>start_station_id</code></td><td>Nominal</td><td>Discrete</td><td>Mode only</td></tr>
+        <tr><td><code>start_station_latitude</code></td><td>Interval</td><td>Continuous</td><td>Mean, median</td></tr>
+        <tr><td><code>num_bikes_available</code></td><td>Ratio</td><td>Discrete</td><td>Mean, median, mode</td></tr>
+        <tr><td><code>started_at</code></td><td>Interval</td><td>Discrete in practice</td><td>Median, differences</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:10px">A timestamp has no true zero, since the origin of the clock is a convention, so differences between times are meaningful while ratios between them are not. The identifier is nominal despite being written in digits.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">22</span></div>
+</section>
+<!-- 21 -->
+<section class="slide section-slide" data-notes="Part two. Formats, sources, quality, then Python.">
+  <div class="kick">Part two</div>
+  <h2>How data is stored, and where it comes from</h2>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">23</span></div>
+</section>
+<!-- 22 -->
+<section class="slide" data-notes="One system, three structures. That framing lands better than three unrelated examples.">
+  <h2>Structured, semi-structured and unstructured</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Structured data fits a table with fixed columns.</strong> The bysykkel trip history is structured, and so is anything living in a relational database.</li>
+      <li><strong>Semi-structured data carries its own description.</strong> The live station feed is JSON, where each record names its own fields and records may nest inside one another.</li>
+      <li><strong>Unstructured data has no such scheme at all.</strong> Photographs of damaged bikes and free-text complaints about a docking station both fall here.</li>
+    </ul>
+    <p class="small" style="margin-top:6px">The same system produces all three, which is the usual situation rather than an unusual one.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">24</span></div>
+</section>
+
+<section class="slide" data-notes="One arrow press reveals the link. Point out that the station name appears once in stations and never in trips, which is the whole economy of the design.">
+  <h2>Relational databases</h2>
+  <div class="body">
+    <ul>
+      <li><strong>A relational database holds several tables at once,</strong> rather like a workbook of related spreadsheets, and the tables are connected to one another.</li>
+      <li><strong>The connection is a shared value called a key.</strong> The published file repeats the station name and description on every single trip, whereas a database stores them once and has each trip point at them by <em>id</em>.</li>
+    </ul>
+    <svg viewBox="0 0 1000 380" style="width:100%;height:auto;margin-top:2px" xmlns="http://www.w3.org/2000/svg">
+      <text x="300" y="36" font-family="var(--disp),Arial,sans-serif" font-size="17" font-weight="500" fill="#B32E52" letter-spacing="0.04em">stations</text>
+      <rect x="300" y="46" width="560" height="30" fill="#B32E52"/>
+      <text x="310" y="66" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">station_id</text>
+      <text x="460" y="66" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">name</text>
+      <text x="710" y="66" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">description</text>
+      <rect x="300" y="76" width="560" height="30" fill="#F7F7F9"/>
+      <text x="310" y="96" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#B32E52">403</text>
+      <text x="460" y="96" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">Parkveien</text>
+      <text x="710" y="96" font-family="Calibri,Arial,sans-serif" font-size="14" font-weight="normal" fill="#33363E">ved trikkestoppet</text>
+      <rect x="300" y="106" width="560" height="30" fill="#FFFFFF"/>
+      <text x="310" y="126" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#B32E52">390</text>
+      <text x="460" y="126" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">Saga Kino</text>
+      <text x="710" y="126" font-family="Calibri,Arial,sans-serif" font-size="14" font-weight="normal" fill="#33363E">langs Olav Vs gate</text>
+      <rect x="300" y="46" width="560" height="90" fill="none" stroke="#E4E4E9"/>
+      <text x="300" y="206" font-family="var(--disp),Arial,sans-serif" font-size="17" font-weight="500" fill="#B32E52" letter-spacing="0.04em">trips</text>
+      <rect x="300" y="216" width="560" height="30" fill="#B32E52"/>
+      <text x="310" y="236" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">start_station_id</text>
+      <text x="460" y="236" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">started_at</text>
+      <text x="710" y="236" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff">duration</text>
+      <rect x="300" y="246" width="560" height="30" fill="#F7F7F9"/>
+      <text x="310" y="266" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#B32E52">403</text>
+      <text x="460" y="266" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">2026-07-31 22:00:00</text>
+      <text x="710" y="266" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">370</text>
+      <rect x="300" y="276" width="560" height="30" fill="#FFFFFF"/>
+      <text x="310" y="296" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#B32E52">390</text>
+      <text x="460" y="296" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">2026-07-31 22:01:01</text>
+      <text x="710" y="296" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">266</text>
+      <rect x="300" y="306" width="560" height="30" fill="#F7F7F9"/>
+      <text x="310" y="326" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="bold" fill="#B32E52">403</text>
+      <text x="460" y="326" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">2026-07-31 22:01:46</text>
+      <text x="710" y="326" font-family="Calibri,Arial,sans-serif" font-size="16" font-weight="normal" fill="#33363E">417</text>
+      <rect x="300" y="216" width="560" height="120" fill="none" stroke="#E4E4E9"/>
+      <g class="frag"><path d="M296 246 L250 246 L250 76 L292 76" fill="none" stroke="#D43A63" stroke-width="2.5"/><path d="M292 70 L304 76 L292 82 Z" fill="#D43A63"/><text x="120" y="156" font-family="Calibri,Arial,sans-serif" font-size="16" fill="#D43A63">the same value</text><text x="120" y="176" font-family="Calibri,Arial,sans-serif" font-size="16" fill="#D43A63">links the rows</text></g>
+    </svg>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">25</span></div>
+</section>
+
+<section class="slide" data-notes="Let them predict the row count before pressing join. Three trips against two stations still gives three rows, because the join follows the trips.">
+  <h2>Joining the two tables</h2>
+  <div class="body">
+    <p class="small">A join follows the key from one table into the other and brings the matching columns across.</p>
+    <div class="iqbtns noprint" style="margin-top:8px">
+      <button class="iqbtn" id="jSep" type="button">Two separate tables</button>
+      <button class="iqbtn" id="jJoin" type="button">Joined on station_id</button>
+      <span class="iqhint" id="jHint"></span>
+    </div>
+    <div id="jOut" style="margin-top:14px"></div>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">26</span></div>
+</section>
+
+<section class="slide" data-notes="The point is that self-describing does not mean JSON. Genomics, logs and config files all carry their own field names in their own way.">
+  <h2>Semi-structured files are not only JSON</h2>
+  <div class="body">
+    <p>A semi-structured file carries its own description, so the field names travel with the values. JSON is the most familiar case, and scientific and operational data often use formats of their own with exactly the same property.</p>
+    <pre style="font-size:14px;line-height:1.35"><code>&gt;Region_1 chr=1|start=1645649|end=1645849|str=+|score=1.2184607
+ACAAATATCTTTCCTCTCTCCTGGAACCCCCATTCGACGTGCTTTGGTACAGCAGATGTTG
+TACCACGGGTTTCTGAGGCTCTGTGCATTTTTCTTGTTTTTTTCTCTCTGTTCTTCAGAAT
+&gt;Region_2 chr=1|start=7936888|end=7937138|str=-|score=1.0946634
+CAGCTCACAGCAACCCTGCCTCTGGGGTTCAAGCAATTCTCCTGCCTCAGCCTCCTGAGTA</code></pre>
+    <p class="small" style="margin-top:8px">A genome sequence in FASTA form. Each record opens with a header line naming its own attributes, and the lines beneath it carry the sequence itself. Nothing external is needed to work out what the fields mean.</p>
+    <p class="small">XML behaves the same way with angle-bracket tags, and log files often do it with key and value pairs on every line.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">27</span></div>
+</section>
+<!-- 23 -->
+<section class="slide" data-notes="Point at the station id and ask what happens if a reader decides that column is numeric. That sets up the identifier problem again.">
+  <h2>CSV, and why it carries no types</h2>
+  <div class="body">
+    <p>A CSV file is plain text where each line is one record and commas separate the fields. In this dataset each row is one completed trip, so rows are the <strong>observations</strong> and columns are the <strong>variables</strong>.</p>
+    <pre style="font-size:14px"><code>started_at,duration,start_station_id,start_station_name,start_station_description
+2026-07-31 22:00:00.651000+00:00,370,403,Parkveien,ved trikkestoppet
+2026-07-31 22:01:01.579000+00:00,266,390,Saga Kino,langs Olav Vs gate</code></pre>
+    <p style="margin-top:10px">Nothing in that file records that <code>duration</code> holds integers. The format stores characters, so every value arrives as text and any type at all is something the reader imposes afterwards.</p>
+    <p class="small">These are real rows from a published file, with some columns left out for width.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">28</span></div>
+</section>
+<!-- 24 -->
+
+<!-- 25 -->
+
+<!-- 26 -->
+
+<!-- 27 -->
+
+<!-- 28 -->
+<section class="slide" data-notes="Contrast with the CSV directly. A table has one shape; JSON describes its own shape, which is both its strength and the reason it needs navigating.">
+  <h2>JSON and nested data</h2>
+  <div class="body">
+    <p>The live side of the same system is published as JSON following the General Bikeshare Feed Specification, refreshed every ten seconds. Unlike a CSV row, a JSON record names its own fields and can contain further records inside itself.</p>
+    <pre style="font-size:15px"><code>{
+  "last_updated": 1789459200,
+  "data": {
+    "stations": [
+      {"station_id": "403", "num_bikes_available": 7, "num_docks_available": 11},
+      {"station_id": "390", "num_bikes_available": 3, "num_docks_available": 18}
+    ]
+  }
+}</code></pre>
+    <p class="small" style="margin-top:8px">The stations sit two levels down, inside <code>data</code> and then inside <code>stations</code>, and reaching them means following that path rather than reading a row.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">29</span></div>
+</section>
+<!-- 29 -->
+<section class="slide" data-notes="The damage is visible in the picture. Ask who has had a postnummer column do this to them, since most hands go up. Worth adding aloud: colour used to mark a disputed value disappears on export, and merged cells break the rule that one row is one observation.">
+  <h2>Spreadsheets</h2>
+  <div class="body">
+    <ul>
+      <li><strong>The tools are familiar and the formats are few.</strong> Excel, LibreOffice Calc, Numbers and Google Sheets all read and write <code>xls</code>, <code>xlsx</code> and <code>ods</code>, and a great deal of real data arrives this way.</li>
+      <li><strong>A spreadsheet guesses the type of every column it opens,</strong> and applies that guess without asking.</li>
+    </ul>
+    <svg viewBox="0 0 1000 200" style="width:100%;height:auto;margin-top:6px" xmlns="http://www.w3.org/2000/svg">
+      <rect x="120" y="40" width="660" height="30" fill="#E4E4E9"/>
+      <text x="186" y="60" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">A</text>
+      <text x="318" y="60" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">B</text>
+      <text x="450" y="60" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">C</text>
+      <text x="582" y="60" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">D</text>
+      <text x="714" y="60" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">E</text>
+      <rect x="74" y="70" width="46" height="30" fill="#E4E4E9"/>
+      <text x="97" y="90" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">1</text>
+      <rect x="120" y="70" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="130" y="90" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="bold" fill="#33363E" text-anchor="start">Name</text>
+      <rect x="252" y="70" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="262" y="90" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="bold" fill="#33363E" text-anchor="start">Postnummer</text>
+      <rect x="384" y="70" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="394" y="90" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="bold" fill="#33363E" text-anchor="start">Trips</text>
+      <rect x="516" y="70" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="526" y="90" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="bold" fill="#33363E" text-anchor="start">Rating</text>
+      <rect x="648" y="70" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <rect x="74" y="100" width="46" height="30" fill="#E4E4E9"/>
+      <text x="97" y="120" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">2</text>
+      <rect x="120" y="100" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="130" y="120" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="start">Bjørvika</text>
+      <rect x="252" y="100" width="132" height="30" fill="#FDE7ED" stroke="#E4E4E9"/>
+      <text x="374" y="120" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="bold" fill="#B32E52" text-anchor="end">170</text>
+      <rect x="384" y="100" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="506" y="120" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">4821</text>
+      <rect x="516" y="100" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="638" y="120" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">4,5</text>
+      <rect x="648" y="100" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <rect x="74" y="130" width="46" height="30" fill="#E4E4E9"/>
+      <text x="97" y="150" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">3</text>
+      <rect x="120" y="130" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="130" y="150" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="start">Grünerløkka</text>
+      <rect x="252" y="130" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="374" y="150" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">0555</text>
+      <rect x="384" y="130" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="506" y="150" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">3902</text>
+      <rect x="516" y="130" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="638" y="150" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">4,2</text>
+      <rect x="648" y="130" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <rect x="74" y="160" width="46" height="30" fill="#E4E4E9"/>
+      <text x="97" y="180" font-family="Calibri,Arial,sans-serif" font-size="15" fill="#6B7280" text-anchor="middle">4</text>
+      <rect x="120" y="160" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="130" y="180" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="start">Tøyen</text>
+      <rect x="252" y="160" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="374" y="180" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">0578</text>
+      <rect x="384" y="160" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="506" y="180" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">2764</text>
+      <rect x="516" y="160" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <text x="638" y="180" font-family="Calibri,Arial,sans-serif" font-size="15" font-weight="normal" fill="#33363E" text-anchor="end">3,9</text>
+      <rect x="648" y="160" width="132" height="30" fill="#fff" stroke="#E4E4E9"/>
+      <rect x="74" y="40" width="46" height="30" fill="#E4E4E9"/>
+      <path d="M672 100 L740 100" stroke="#B32E52" stroke-width="2"/>
+      <path d="M666 94 L678 100 L666 106 Z" fill="#B32E52"/>
+      <text x="750" y="96" font-family="Calibri,Arial,sans-serif" font-size="16" fill="#B32E52">typed as a number,</text>
+      <text x="750" y="116" font-family="Calibri,Arial,sans-serif" font-size="16" fill="#B32E52">so the leading zero is gone</text>
+    </svg>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">30</span></div>
+</section>
+<!-- 30 -->
+<section class="slide" data-notes="Resist ranking them. Each column in the table is a trade, not a score.">
+  <h2>Formats compared</h2>
+  <div class="body">
+    <table class="t" style="margin-top:4px">
+      <thead><tr><th style="width:14%">Format</th><th style="width:16%">Readable</th><th style="width:16%">Carries types</th><th style="width:16%">Nested</th><th>Best suited to</th></tr></thead>
+      <tbody>
+        <tr><td><strong>CSV</strong></td><td>Yes</td><td>No</td><td>No</td><td>Flat tables exchanged between tools</td></tr>
+        <tr><td><strong>JSON</strong></td><td>Yes</td><td>Partly</td><td>Yes</td><td>API responses and varying records</td></tr>
+        <tr><td><strong>Excel</strong></td><td>Yes</td><td>Guessed</td><td>No</td><td>Human editing, not pipelines</td></tr>
+        <tr><td><strong>Parquet</strong></td><td>No</td><td>Yes</td><td>Yes</td><td>Large tables read column by column</td></tr>
+        <tr><td><strong>SQL</strong></td><td>No</td><td>Yes</td><td>Related tables</td><td>Data that outlives one analysis</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">There is no best format in the abstract. CSV is chosen because everything can open it, and Parquet is chosen because nothing needs to read the whole file to answer one question about one column.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">31</span></div>
+</section>
+<!-- 31 -->
+<section class="slide" data-notes="The phrase to notice in the question is that fields vary between records.">
+  <span class="tagline">Question 4</span>
+  <h2>Which format fits?</h2>
+  <div class="body mid">
+    <p style="margin-bottom:14px">An API returns one record per station, and some stations carry extra fields that others do not. Which format handles this most naturally?</p>
+    <ul class="choices">
+      <li data-k="A">CSV, because every record is one line</li>
+      <li data-k="B">JSON, because records describe their own fields</li>
+      <li data-k="C">Excel, because columns can be added by hand</li>
+      <li data-k="D">Parquet, because it stores types</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">32</span></div>
+</section>
+<!-- 32 -->
+<section class="slide" data-notes="Draw out why the CSV answer fails specifically: the header is a promise every row must keep.">
+  <span class="tagline">Answer</span>
+  <h2>Which format fits?</h2>
+  <div class="body">
+    <ul class="choices compact">
+      <li data-k="A" class="dim">CSV, because every record is one line</li>
+      <li data-k="B" class="ok">JSON, because records describe their own fields</li>
+      <li data-k="C" class="dim">Excel, because columns can be added by hand</li>
+      <li data-k="D" class="dim">Parquet, because it stores types</li>
+    </ul>
+    <p style="margin-top:12px">A CSV fixes its columns in the header, so a record with an extra field either forces a new column filled mostly with blanks or cannot be represented at all. JSON attaches names to values inside each record, so records may differ from one another without breaking the file.</p>
+    <p class="small">Parquet does store types faithfully, and it still expects a consistent set of columns, so it solves a different problem from the one described.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">33</span></div>
+</section>
+<!-- 33 -->
+<section class="slide" data-notes="Each row has its own failure mode, which is the useful column. Dwell on the licence point, since permission to use data is as real a constraint as the format it arrives in.">
+  <h2>Where data comes from</h2>
+  <div class="body">
+    <table class="t" style="margin-top:4px">
+      <thead><tr><th style="width:26%">Source</th><th style="width:24%">Usual format</th><th>Characteristic problem</th></tr></thead>
+      <tbody>
+        <tr><td>Open data portals</td><td>CSV, JSON</td><td>Definitions change quietly between releases</td></tr>
+        <tr><td>Web APIs</td><td>JSON</td><td>Rate limits, keys, and results that shift under you</td></tr>
+        <tr><td>Web scraping</td><td>HTML</td><td>Breaks whenever the page is redesigned</td></tr>
+        <tr><td>Databases, SQL and NoSQL</td><td>SQL tables, documents</td><td>Access and permissions before anything else</td></tr>
+        <tr><td>Streaming and sensors</td><td>JSON, text</td><td>Volume, gaps, and clock drift</td></tr>
+        <tr><td>Cloud storage</td><td>Parquet, CSV</td><td>Finding what is actually in the lake</td></tr>
+        <tr><td>Surveys and manual entry</td><td>Excel</td><td>Inconsistent categories and free text</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px">The bysykkel data arrives through the first two routes, and it is usable at all because the licence permits it.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">34</span></div>
+</section>
+<!-- 34 -->
+<section class="slide" data-notes="The trips-versus-cyclists distinction is the sharpest point in part two. Ask what question would need a cyclist-level file instead.">
+  <h2>Data quality, provenance and the unit of analysis</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Ask what one row actually represents.</strong> The trip file records journeys rather than people, so a commuter making three trips appears three times, and counting rows counts trips rather than cyclists.</li>
+      <li><strong>Ask who collected it and why.</strong> Data gathered to operate a bike system is optimised for running that system, not for answering research questions about it.</li>
+      <li><strong>Expect the familiar faults.</strong> Missing values, duplicated records and columns holding two different types are all routine. The trip file states its zone as <code>+00:00</code>, so a trip stamped 22:00 on 31 July began at midnight on 1 August in Oslo, and a daily total built without converting would put it on the wrong day.</li>
+    </ul>
+    <p class="small" style="margin-top:6px">A result is only as defensible as the answer to the first of those questions, which is why it is worth settling before any analysis begins.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">35</span></div>
+</section>
+<!-- 35 -->
+<section class="slide" data-notes="They have had the rule since week 36. Today supplies the justification rather than the instruction.">
+  <h2>Raw data is never edited</h2>
+  <div class="body">
+    <ul>
+      <li><strong>Keep the original file exactly as it arrived,</strong> because it is the only part of a project that cannot be regenerated.</li>
+      <li><strong>Make every correction in code,</strong> so that each change is recorded, reviewable and repeatable.</li>
+      <li><strong>Write cleaned output somewhere else,</strong> with the test being whether deleting it and rerunning the script brings it back identically.</li>
+    </ul>
+    <p style="margin-top:6px">This is the project layout from the functions and environments lecture, and the reason for it is reproducibility. A file corrected by hand cannot be explained to anyone afterwards, including the person who corrected it.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">36</span></div>
+</section>
+<!-- 36 -->
+<section class="slide" data-notes="Run it live. The repr on the last line is deliberate so the quotes are visible. Do not fix the type yet; the next question depends on it.">
+  <span class="tagline">Live coding</span>
+  <h2>Reading the trip file with the csv module</h2>
+  <div class="body">
+    <pre><code>import csv
+
+with open("trips.csv", encoding="utf-8") as f:
+    trips = list(csv.DictReader(f))
+
+print(f"{len(trips)} trips")
+print(trips[0]["start_station_name"], "|", trips[0]["start_station_description"])
+print("duration:", repr(trips[0]["duration"]), type(trips[0]["duration"]))</code></pre>
+    <div class="out" style="margin-top:12px">5 trips<br>Parkveien | ved trikkestoppet<br>duration: '370' &lt;class 'str'&gt;</div>
+    <p class="small" style="margin-top:12px">Two things are worth noticing. The <code>encoding</code> argument is stated explicitly rather than left to the operating system to guess, and the duration comes back as the string <code>'370'</code> rather than as a number.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">37</span></div>
+</section>
+<!-- 37 -->
+<section class="slide" data-notes="Contrast with the previous slide. JSON keeps types, CSV does not. The identifier staying text closes the loop with the identifier slide.">
+  <span class="tagline">Live coding</span>
+  <h2>Reading the live feed with the json module</h2>
+  <div class="body">
+    <pre><code>import json
+
+with open("station_status.json", encoding="utf-8") as f:
+    feed = json.load(f)
+
+stations = feed["data"]["stations"]
+total = sum(s["num_bikes_available"] for s in stations)
+print(f"{len(stations)} stations, {total} bikes available")
+print("id type:", type(stations[0]["station_id"]),
+      "| count type:", type(stations[0]["num_bikes_available"]))</code></pre>
+    <div class="out" style="margin-top:12px">3 stations, 10 bikes available<br>id type: &lt;class 'str'&gt; | count type: &lt;class 'int'&gt;</div>
+    <p class="small" style="margin-top:12px">Here the values arrive with their types already decided, because JSON distinguishes a number from a string. The identifier stays text and the bike count becomes an integer, with no conversion written by hand and no guessing.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">38</span></div>
+</section>
+<!-- 38 -->
+<section class="slide" data-notes="B is tempting, since concatenation is what a plus sign does to two strings.">
+  <span class="tagline">Question 5</span>
+  <h2>What does this produce?</h2>
+  <div class="body mid">
+    <p style="margin-bottom:14px">After reading the CSV as above, a student adds a minute to the first trip:</p>
+    <pre style="text-align:left"><code>trips[0]["duration"] + 60</code></pre>
+    <ul class="choices" style="margin-top:14px">
+      <li data-k="A">696</li>
+      <li data-k="B">The string 63660</li>
+      <li data-k="C">A TypeError</li>
+      <li data-k="D">636, because the addition is ignored</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">39</span></div>
+</section>
+<!-- 39 -->
+<section class="slide" data-notes="Every column converted by hand does not scale past a handful, which is the point to press here.">
+  <span class="tagline">Answer</span>
+  <h2>What does this produce?</h2>
+  <div class="body">
+    <ul class="choices compact">
+      <li data-k="A" class="dim">696</li>
+      <li data-k="B" class="dim">The string 63660</li>
+      <li data-k="C" class="ok">A TypeError</li>
+      <li data-k="D" class="dim">636, because the addition is ignored</li>
+    </ul>
+    <div class="key" style="margin-top:12px">
+      <div class="kl">!</div>
+      <div class="kt"><span style="font-family:var(--math)">TypeError: can only concatenate str (not "int") to str</span></div>
+    </div>
+    <p>Python refuses to guess. Concatenation would have required 60 to be text, and addition would have required the duration to be a number, so rather than choose it raises. Writing <code>int(trips[0]["duration"]) + 60</code> gives 696.</p>
+    <p class="small">Converting every column by hand is exactly the work that a dedicated data library removes, and that is where this course goes next.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">40</span></div>
+</section>
+<!-- 40 -->
+<section class="slide" data-notes="Five minutes. Let them read both snippets before they answer. The intended realisation is that the trip history cannot answer this and the live feed must be sampled over time. Both snippets are real: four trips from the December 2025 file, and one station from the live feed as it stood on 21 September 2026.">
+  <span class="tagline">Class exercise</span>
+  <h2>Choosing a source and a format</h2>
+  <div class="body">
+    <p>Oslo kommune asks you to find out <strong>which bysykkel stations run empty most often during the morning rush</strong>. Two datasets are published.</p>
+    <div class="cols" style="margin-top:10px;gap:22px">
+      <div>
+        <h3 style="font-size:18px">Trip history, <code>trips/2025/12.csv</code></h3>
+<pre style="font-size:13px"><code>started_at,duration,start_station_id,end_station_id
+2025-12-01 06:00:46.621000+00:00,754,459,443
+2025-12-01 06:01:07.794000+00:00,331,582,3725
+2025-12-01 06:01:46.675000+00:00,873,2328,447
+2025-12-01 06:03:50.596000+00:00,368,444,2308</code></pre>
+        <p class="small" style="margin-top:4px;font-size:14px">Four of the thirteen columns shown.</p>
+      </div>
+      <div>
+        <h3 style="font-size:18px">Live station feed, <code>station_status.json</code></h3>
+<pre style="font-size:13px"><code>{"station_id": "5431",
+ "is_installed": true, "is_renting": true,
+ "is_returning": true,
+ "last_reported": 1790012672,
+ "num_bikes_available": 2,
+ "num_docks_available": 19, ...}</code></pre>
+        <p class="small" style="margin-top:4px;font-size:14px">One of 358 stations, abridged.</p>
+      </div>
+    </div>
+    <ul class="tight" style="margin-top:8px">
+      <li>Which of the two datasets do you need, and why is the other one insufficient on its own?</li>
+      <li>Given the format it arrives in, what will you have to do to it before any analysis?</li>
+      <li>Name two quality problems that could make your answer wrong.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">41</span></div>
+</section>
+<!-- 41 -->
+<section class="slide" data-notes="The out-of-service confound is the point worth drawing out. Zero bikes and zero demand look identical in the data.">
+  <span class="tagline">Solution</span>
+  <h2>Choosing a source and a format</h2>
+  <div class="body">
+    <ul>
+      <li><strong>The live station feed is the one that matters,</strong> because running empty is a fact about occupancy rather than about journeys. The trip history records what did happen and can never record the rider who arrived and found no bike.</li>
+      <li><strong>The feed arrives as JSON and describes only the present moment,</strong> so answering the question means recording it repeatedly over several mornings and storing the results.</li>
+      <li><strong>Two quality problems worth naming.</strong> A station out of service reports zero bikes without any demand being unmet, and because you will sample the feed far less often than its ten-second refresh, short empty periods may fall between your samples entirely.</li>
+    </ul>
+    <p class="small" style="margin-top:6px">The general lesson is that the available data and the question asked frequently do not match, and noticing that early is cheaper than noticing it after the analysis.</p>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">42</span></div>
+</section>
+<!-- 42 -->
+<section class="slide" data-notes="Read these out.">
+  <h2>Summary</h2>
+  <div class="body mid">
+    <ul>
+      <li>Every variable answers two independent questions, one about its scale and one about whether it is discrete or continuous.</li>
+      <li>The scale decides which summaries and which charts are legitimate, and each scale inherits everything the one above it allows.</li>
+      <li>Identifiers written in digits are labels rather than quantities, and treating them as numbers invites meaningless arithmetic and can destroy leading zeros.</li>
+      <li>A flat file repeats the same information on every row, whereas a relational database stores it once and has each row refer to it by key.</li>
+      <li>CSV carries no types and JSON carries some, which is why values read from a CSV arrive as text.</li>
+      <li>Every source has a characteristic failure, and the first question about any dataset is what a single row represents.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Data Types and Sources</span><span class="fnum">43</span></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div class="stepdot noprint" id="stepdot"></div>
+
+<script>
+
+</script>
+
+<script>
+(function(){
+  var out  = document.getElementById('jOut');
+  var hint = document.getElementById('jHint');
+  if(!out) return;
+
+  var stations = [
+    {id:'403', name:'Parkveien', cap:'ved trikkestoppet'},
+    {id:'390', name:'Saga Kino', cap:'langs Olav Vs gate'}
+  ];
+  var trips = [
+    {id:'403', at:'22:00:00', dur:'370'},
+    {id:'390', at:'22:01:01', dur:'266'},
+    {id:'403', at:'22:01:46', dur:'417'}
+  ];
+
+  function tbl(head, rows, keyIdx){
+    var h = '<table class="t" style="margin-top:6px"><thead><tr>';
+    for (var i=0;i<head.length;i++){ h += '<th>' + head[i] + '</th>'; }
+    h += '</tr></thead><tbody>';
+    for (var r=0;r<rows.length;r++){
+      h += '<tr>';
+      for (var c=0;c<rows[r].length;c++){
+        var style = (c===keyIdx) ? ' style="color:#B32E52;font-weight:bold"' : '';
+        h += '<td'+style+'>' + rows[r][c] + '</td>';
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
+
+  function separate(){
+    var a = tbl(['station_id','name','description'],
+                stations.map(function(x){ return [x.id, x.name, x.cap]; }), 0);
+    var b = tbl(['start_station_id','started_at','duration'],
+                trips.map(function(x){ return [x.id, x.at, x.dur]; }), 0);
+    out.innerHTML = '<div class="cols">' +
+      '<div><p class="small" style="margin:0">stations</p>' + a + '</div>' +
+      '<div><p class="small" style="margin:0">trips</p>' + b + '</div></div>';
+    hint.textContent = 'The station name is stored once, however many trips refer to it.';
+  }
+
+  function joined(){
+    var rows = trips.map(function(t){
+      var m = null;
+      for (var i=0;i<stations.length;i++){ if (stations[i].id === t.id) m = stations[i]; }
+      return [t.id, t.at, t.dur, m ? m.name : '', m ? m.cap : ''];
+    });
+    out.innerHTML = '<p class="small" style="margin:0">trips joined to stations</p>' +
+      tbl(['start_station_id','started_at','duration','name','description'], rows, 0);
+    hint.textContent = 'Three trips in, three rows out. The station columns are copied in by the key.';
+  }
+
+  function mark(active){
+    document.getElementById('jSep').style.background  = (active==='sep')  ? 'var(--crimson)' : '#fff';
+    document.getElementById('jSep').style.color       = (active==='sep')  ? '#fff' : 'var(--crimson)';
+    document.getElementById('jJoin').style.background = (active==='join') ? 'var(--crimson)' : '#fff';
+    document.getElementById('jJoin').style.color      = (active==='join') ? '#fff' : 'var(--crimson)';
+  }
+
+  document.getElementById('jSep').addEventListener('click', function(e){
+    e.stopPropagation(); separate(); mark('sep');
+  });
+  document.getElementById('jJoin').addEventListener('click', function(e){
+    e.stopPropagation(); joined(); mark('join');
+  });
+
+  separate(); mark('sep');
+})();
+</script>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),
+      slides=[].slice.call(document.querySelectorAll('.slide')),
+      notesEl=document.getElementById('notes'),
+      prog=document.getElementById('progress'),
+      i=0,notesOn=false;
+
+  function fit(){
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform='scale('+s+')';
+  }
+  var step=0;
+
+  function fragsOf(s){ return [].slice.call(s.querySelectorAll('.frag')); }
+  function stepsOf(s){ return fragsOf(s).length + (parseInt(s.getAttribute('data-steps'),10)||0); }
+
+  function paintSteps(){
+    var s=slides[i], frags=fragsOf(s), total=stepsOf(s);
+    frags.forEach(function(f,k){ f.classList.toggle('on', k<step) });
+    var dots='';
+    if(total>0){ for(var k=0;k<=total;k++) dots+='<i class="'+(k<=step?'on':'')+'"></i>'; }
+    document.getElementById('stepdot').innerHTML=dots;
+    document.dispatchEvent(new CustomEvent('slidestep',{detail:{slide:i,step:step,total:total}}));
+  }
+
+  function show(n,atEnd){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    step = atEnd ? stepsOf(slides[i]) : 0;
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    notesEl.innerHTML='<b>Slide '+(i+1)+' of '+slides.length+'</b> &nbsp; '+(slides[i].getAttribute('data-notes')||'');
+    paintSteps();
+  }
+
+  function next(){
+    if(step < stepsOf(slides[i])){ step++; paintSteps(); }
+    else show(i+1);
+  }
+  function prev(){
+    if(step > 0){ step--; paintSteps(); }
+    else if(i>0) show(i-1,true);
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();next()}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+    else if(k==='ArrowDown'){e.preventDefault();show(i+1)}
+    else if(k==='ArrowUp'){e.preventDefault();show(i-1)}
+    else if(k==='Home'){e.preventDefault();show(0)}
+    else if(k==='End'){e.preventDefault();show(slides.length-1)}
+    else if(k==='n'||k==='N'){notesOn=!notesOn;notesEl.classList.toggle('show',notesOn)}
+    else if(k==='f'||k==='F'){
+      if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen()}
+      else{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+    }
+  });
+  stage.addEventListener('click',function(e){
+    var r=stage.getBoundingClientRect();
+    if((e.clientX-r.left)/r.width<0.22) prev(); else next();
+  });
+  window.addEventListener('resize',fit);
+  fit();show(0);
+})();
+</script>
+</body>
+</html>

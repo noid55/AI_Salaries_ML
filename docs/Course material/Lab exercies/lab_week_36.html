@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Scripting Lab Exercise</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; color: #1a202c; line-height: 1.7; }
+  h1 { color: #1a365d; border-bottom: 3px solid #2b6cb0; padding-bottom: 8px; }
+  h2 { color: #2b6cb0; margin-top: 40px; }
+  h3 { color: #2c5282; }
+  .subtitle { color: #2b6cb0; font-style: italic; font-size: 1.2rem; margin: 0; }
+  .meta { color: #555; font-size: 0.9rem; margin-bottom: 32px; }
+  pre { background: #edf2f7; padding: 14px 18px; border-radius: 6px; font-size: 0.88rem; overflow-x: auto; border-left: 4px solid #2b6cb0; }
+  pre.output { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #a0aec0; color: #4a5568; }
+  code { font-family: "Courier New", monospace; }
+  .exercise { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+  .exercise h3 { margin: 0 0 8px 0; font-size: 1rem; }
+  .hint { color: #555; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .note { color: #2b6cb0; font-style: italic; font-size: 0.92rem; margin-top: 8px; }
+  .lead { font-size: 0.92rem; color: #2c5282; font-weight: bold; margin: 12px 0 4px 0; }
+  hr { border: none; border-top: 2px solid #e2e8f0; margin: 40px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { background: #2b6cb0; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f7fafc; }
+  .badge { display: inline-block; background: #e53e3e; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 8px; vertical-align: middle; }
+
+  details.answer { margin-top: 14px; }
+  details.answer > summary {
+    cursor: pointer; display: inline-block; background: #2b6cb0; color: #fff;
+    padding: 6px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;
+    list-style: none; user-select: none;
+  }
+  details.answer > summary::-webkit-details-marker { display: none; }
+  details.answer > summary:hover { background: #2c5282; }
+  details.answer > summary::before { content: "Show answer"; }
+  details.answer[open] > summary::before { content: "Hide answer"; }
+  .answer-body {
+    background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 8px;
+    padding: 14px 20px; margin-top: 12px;
+  }
+  .answer-body pre { background: #e6ffed; border-left-color: #38a169; }
+  .answer-body p:first-child { margin-top: 0; }
+
+  @media print {
+    .no-print { display: none; }
+    body { margin: 20px; }
+    details.answer > summary { display: none; }
+    .answer-body { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Python Scripting Lab Exercise</h1>
+<p class="meta">DATA3800 Introduction to Data Science with Scripting &nbsp;&middot;&nbsp; Lab 2 &nbsp;&middot;&nbsp; Wednesday 2 September 2026</p>
+
+<hr>
+
+<h2>Getting Started</h2>
+<p>Every exercise in this lab is a <strong>short script to write</strong>, not a snippet to read. Each one gives you the starting values and shows exactly what your script should print. If your output matches, you are done.</p>
+
+<p>Work in the environment you set up last week. Open a notebook or a <code>.py</code> file, or use Colab if your own machine is unavailable.</p>
+
+<p>The lab is <strong>self-paced</strong>. Attempt each task before revealing the answer. You will learn more from writing a script that fails and then fixing it than from reading one that already works. If you get stuck for more than a few minutes, raise your hand.</p>
+
+<p class="note">Everything here uses only what was covered in the two Python lectures. There are no functions and no error handling yet, so every solution is a straight-line script.</p>
+
+<hr>
+
+<h2>Section A: Numbers</h2>
+
+<div class="exercise">
+  <h3>Exercise 1</h3>
+  <p>A field trip needs buses. Given the number of people and the capacity of one bus, print how many buses are needed and how many seats will be empty on the last one.</p>
+  <pre><code>people = 173
+capacity = 50</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>4 buses, 27 empty seats on the last one</code></pre>
+  <p class="hint">Hint: <code>//</code> gives the whole number of full buses and <code>%</code> gives the people left over. Those left-over people still need a bus.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>people = 173
+capacity = 50
+
+buses = people // capacity
+left_over = people % capacity
+
+if left_over &gt; 0:
+    buses = buses + 1
+    empty = capacity - left_over
+else:
+    empty = 0
+
+print(f"{buses} buses, {empty} empty seats on the last one")</code></pre>
+      <p class="note">The <code>if</code> matters. With 200 people and 50 seats there is no remainder, so no extra bus is needed and no seats are empty. Try it and check that your script still gives a sensible answer.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 2</h3>
+  <p>Norwegian VAT is 25 percent. Given a price excluding VAT, print both prices in one sentence.</p>
+  <pre><code>price = 480</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>480 kr excluding VAT is 600.0 kr including VAT</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>price = 480
+total = price * 1.25
+
+print(f"{price} kr excluding VAT is {total} kr including VAT")</code></pre>
+      <p class="note">Multiplying by <code>1.25</code> adds the 25 percent in one step. Note that the answer prints as <code>600.0</code> rather than <code>600</code>, because multiplying by a decimal always produces a decimal number.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section B: Strings</h2>
+
+<div class="exercise">
+  <h3>Exercise 3</h3>
+  <p>Norwegian postal codes are sometimes written in a combined format. Split one into its three parts using slicing, and print each on its own line.</p>
+  <pre><code>code = "NO-0170-OSLO"</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>NO
+0170
+OSLO</code></pre>
+  <p class="hint">Hint: count the positions from zero. The first hyphen sits at position 2.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>code = "NO-0170-OSLO"
+
+print(code[0:2])
+print(code[3:7])
+print(code[8:])</code></pre>
+      <p class="note">Leaving the stop position out, as in <code>code[8:]</code>, means "to the end". That is safer here than writing <code>code[8:12]</code>, because it still works if the city name is a different length.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 4</h3>
+  <p>A price has arrived as text in Norwegian format, with a unit, a space inside the number and a decimal comma. Turn it into a number and print it.</p>
+  <pre><code>raw = "1 250,50 kr"</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>1250.5 kr</code></pre>
+  <p class="hint">Hint: three things must go before <code>float()</code> will accept it. The unit, the space, and the decimal comma.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>raw = "1 250,50 kr"
+
+cleaned = raw.replace(" kr", "").replace(" ", "").replace(",", ".")
+value = float(cleaned)
+
+print(f"{value} kr")</code></pre>
+      <p class="note">Order matters. Removing <code>" kr"</code> before removing all spaces is deliberate; doing it the other way round leaves <code>"kr"</code> stuck to the number. Try swapping the two and see what happens.</p>
+      <p class="note">The trailing zero disappears because <code>1250.50</code> and <code>1250.5</code> are the same number. Only the display was different, and the text version is gone once you convert.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section C: Conditions</h2>
+
+<div class="exercise">
+  <h3>Exercise 5</h3>
+  <p>Classify an exam score. Ninety or above is Excellent, fifty or above is a Pass, anything lower is a Fail.</p>
+  <p>Write the script so it prints the band for a single score, then <strong>run it three times</strong> with the scores 95, 75 and 40 and check each answer.</p>
+  <p class="lead">Expected output for each score</p>
+  <pre class="output"><code>95: Excellent
+75: Pass
+40: Fail</code></pre>
+  <p class="hint">Hint: the order of your branches decides the answer. If you get <code>Pass</code> for 95, look at which condition is tested first.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>score = 95
+
+if score &gt;= 90:
+    band = "Excellent"
+elif score &gt;= 50:
+    band = "Pass"
+else:
+    band = "Fail"
+
+print(f"{score}: {band}")</code></pre>
+      <p class="note">Putting <code>score &gt;= 50</code> first would make <code>Excellent</code> unreachable, because 95 passes the fifty test and the chain stops there. Nothing would break and no error would appear, which is exactly what makes ordering bugs dangerous. <strong>Put the most specific condition first.</strong></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 6</h3>
+  <p>Print travel advice based on the temperature and whether it is raining. Cold and wet needs both a coat and an umbrella; cold alone needs a coat; wet alone needs an umbrella; anything else needs nothing.</p>
+  <pre><code>temperature = 8
+raining = "yes"</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Coat and umbrella</code></pre>
+  <p class="hint">Hint: four outcomes means an <code>if</code>, two <code>elif</code> branches and an <code>else</code>. Cold means below ten degrees.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>temperature = 8
+raining = "yes"
+
+if temperature &lt; 10 and raining == "yes":
+    print("Coat and umbrella")
+elif temperature &lt; 10:
+    print("Coat")
+elif raining == "yes":
+    print("Umbrella")
+else:
+    print("You are fine")</code></pre>
+      <p class="note">The combined condition has to come first. Once a branch matches, the rest are skipped, so if <code>temperature &lt; 10</code> came first on its own you would never see the umbrella mentioned on a cold wet day. Change the numbers and test all four outcomes.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section D: Collections</h2>
+
+<div class="exercise">
+  <h3>Exercise 7</h3>
+  <p>Build a list of the topics covered so far, add the topic from this lecture, then print how many there are and what the last one is.</p>
+  <pre><code>topics = ["Types", "Strings", "Conditions"]</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>4 topics, the last one is Loops</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>topics = ["Types", "Strings", "Conditions"]
+topics.append("Loops")
+
+print(f"{len(topics)} topics, the last one is {topics[-1]}")</code></pre>
+      <p class="note"><code>topics[-1]</code> is the last item whatever the length, which is why it is preferred over counting to <code>topics[3]</code>. Both work here, but only one keeps working after another <code>append</code>.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 8</h3>
+  <p>Build a dictionary of Norwegian cities and their approximate populations. Look up one city and print it, then add a fourth city and print how many entries the dictionary now holds.</p>
+  <pre><code>population = {"Oslo": 709037, "Bergen": 291940, "Trondheim": 214565}</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>291940
+The dictionary now holds 4 cities</code></pre>
+  <p class="hint">Hint: adding a new pair takes one line and looks like assignment.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>population = {"Oslo": 709037, "Bergen": 291940, "Trondheim": 214565}
+
+print(population["Bergen"])
+
+population["Stavanger"] = 149048
+
+print(f"The dictionary now holds {len(population)} cities")</code></pre>
+      <p class="note">Ask for a city that is not there, such as <code>population["Tromso"]</code>, and read the <code>KeyError</code>. Unlike a list, a dictionary tells you exactly which key was missing.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 9</h3>
+  <p>Store Oslo's coordinates as a tuple and print them in a sentence. Then add a line that tries to change the latitude, run it, and read the error.</p>
+  <pre><code>location = (59.91, 10.75)</code></pre>
+  <p class="lead">Expected output, before the deliberate error</p>
+  <pre class="output"><code>Oslo is at 59.91 north, 10.75 east</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>location = (59.91, 10.75)
+
+print(f"Oslo is at {location[0]} north, {location[1]} east")
+
+location[0] = 60      # deliberate error</code></pre>
+      <p>The last line produces:</p>
+      <pre><code>TypeError: 'tuple' object does not support item assignment</code></pre>
+      <p class="note">This is the same protection strings have. A pair of coordinates that could be half-updated by accident would be a bug waiting to happen, so a tuple refuses. If you genuinely need to change it, build a new tuple.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section E: Loops</h2>
+
+<div class="exercise">
+  <h3>Exercise 10</h3>
+  <p>Print a numbered list of cities, starting the numbering at one rather than zero.</p>
+  <pre><code>cities = ["Oslo", "Bergen", "Trondheim"]</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>1. Oslo
+2. Bergen
+3. Trondheim</code></pre>
+  <p class="hint">Hint: you need the position as well as the value, so loop over <code>range(len(cities))</code> and use the number to reach into the list.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>cities = ["Oslo", "Bergen", "Trondheim"]
+
+for i in range(len(cities)):
+    print(f"{i + 1}. {cities[i]}")</code></pre>
+      <p class="note">Positions run from zero, so <code>i</code> is 0, 1, 2 while the display needs 1, 2, 3. Adding one at the point of display, rather than to <code>i</code> itself, keeps the index correct for reaching into the list.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 11</h3>
+  <p>Using the population dictionary from Exercise 8, print one sentence per city.</p>
+  <p class="lead">Expected output, first two lines</p>
+  <pre class="output"><code>Oslo has 709037 residents
+Bergen has 291940 residents</code></pre>
+  <p class="hint">Hint: looping over a dictionary gives you the keys. Use each key to reach its value.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>population = {"Oslo": 709037, "Bergen": 291940, "Trondheim": 214565}
+
+for city in population:
+    print(f"{city} has {population[city]} residents")</code></pre>
+      <p class="note">The loop variable holds the key, not the value. Printing <code>city</code> alone gives the name; <code>population[city]</code> is what fetches the number.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 12</h3>
+  <p>Count down from five to one using a <code>while</code> loop, then print a final line.</p>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>5
+4
+3
+2
+1
+Go</code></pre>
+  <p>Once it works, <strong>delete the line that changes the counter</strong> and run it again. Stop the runaway loop with <code>Ctrl+C</code>, then put the line back.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>count = 5
+
+while count &gt; 0:
+    print(count)
+    count = count - 1
+
+print("Go")</code></pre>
+      <p class="note">Without <code>count = count - 1</code> the condition stays true forever and the loop never ends. This is the characteristic failure of <code>while</code> loops, and it is worth causing once on purpose so you recognise it when it happens by accident.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 13</h3>
+  <p>Loop over a list of prices and print only those above a threshold. Use <code>continue</code> to skip the rest rather than wrapping the print in an <code>if</code>.</p>
+  <pre><code>prices = [42, 1250, 7, 890, 15]
+threshold = 100</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>1250
+890</code></pre>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>prices = [42, 1250, 7, 890, 15]
+threshold = 100
+
+for price in prices:
+    if price &lt;= threshold:
+        continue
+    print(price)</code></pre>
+      <p class="note">Now change <code>continue</code> to <code>break</code> and run it again. You get nothing at all, because the first price is below the threshold and <code>break</code> leaves the loop immediately. One word, entirely different behaviour.</p>
+    </div>
+  </details>
+</div>
+
+<h2>Section F: Putting it together</h2>
+
+<div class="exercise">
+  <h3>Exercise 14</h3>
+  <p>A list of prices has arrived as text, in mixed formats, and one entry is unusable. Clean each value, add up the ones that work, count the ones that do not, and print a two-line summary.</p>
+  <pre><code>raw_prices = ["  42 ", "1 250 kr", "3,5", "n/a", " 7"]</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Total: 1302.5
+Skipped: 1</code></pre>
+  <p class="hint">Hint: set your total and your counter to zero <em>before</em> the loop. To decide whether a cleaned value is usable, remove the decimal point and ask <code>.isdigit()</code>.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>raw_prices = ["  42 ", "1 250 kr", "3,5", "n/a", " 7"]
+
+total = 0.0
+skipped = 0
+
+for value in raw_prices:
+    cleaned = value.strip().replace(" kr", "").replace(" ", "")
+    cleaned = cleaned.replace(",", ".")
+
+    if cleaned.replace(".", "").isdigit():
+        total = total + float(cleaned)
+    else:
+        skipped = skipped + 1
+
+print(f"Total: {total}")
+print(f"Skipped: {skipped}")</code></pre>
+      <p class="note">Putting <code>total = 0.0</code> inside the loop instead of before it resets it on every turn, and the answer becomes whatever the last value was. No error appears. This is worth trying deliberately so you recognise the symptom.</p>
+      <p class="note">Remove the <code>.isdigit()</code> guard and the script dies on <code>"n/a"</code> with a <code>ValueError</code>. Guarding every conversion this way gets clumsy quickly, and next lecture has a better answer for it.</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <h3>Exercise 15</h3>
+  <p>From a list of clean numbers, work out the total, the average, the smallest and the largest. Print all four.</p>
+  <p><strong>Use only loops and comparisons.</strong> Python has built-in shortcuts for all four, but writing them out is the point of the exercise.</p>
+  <pre><code>values = [42.0, 1250.0, 3.5, 7.0]</code></pre>
+  <p class="lead">Expected output</p>
+  <pre class="output"><code>Total: 1302.5
+Average: 325.625
+Smallest: 3.5
+Largest: 1250.0</code></pre>
+  <p class="hint">Hint: for the smallest and largest, start by assuming the first item is both, then compare every item against what you have so far.</p>
+  <details class="answer"><summary></summary>
+    <div class="answer-body">
+      <pre><code>values = [42.0, 1250.0, 3.5, 7.0]
+
+total = 0.0
+count = 0
+smallest = values[0]
+largest = values[0]
+
+for value in values:
+    total = total + value
+    count = count + 1
+    if value &lt; smallest:
+        smallest = value
+    if value &gt; largest:
+        largest = value
+
+average = total / count
+
+print(f"Total: {total}")
+print(f"Average: {average}")
+print(f"Smallest: {smallest}")
+print(f"Largest: {largest}")</code></pre>
+      <p class="note">Starting <code>smallest</code> at zero would be a bug, because no positive number is ever below zero. Starting at the first item is the standard fix, and it is why this pattern needs the list to have at least one value in it.</p>
+      <p class="note">Python does provide <code>sum(values)</code>, <code>min(values)</code> and <code>max(values)</code>, and you should use them from now on. Knowing what they do underneath is what lets you recognise when one of them is the wrong tool.</p>
+    </div>
+  </details>
+</div>
+
+<hr>
+
+<h2>Troubleshooting</h2>
+<table>
+  <thead><tr><th>Error or symptom</th><th>Likely cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>IndentationError</code></td><td>A line ending in a colon promises an indented block underneath. Indent the next line by four spaces.</td></tr>
+    <tr><td><code>SyntaxError</code> on an <code>if</code> line</td><td>You wrote <code>=</code> where you meant <code>==</code>. One equals sign assigns, two compare.</td></tr>
+    <tr><td><code>TypeError</code> when joining text and numbers</td><td>Convert with <code>str()</code>, or use an f-string, which handles it for you.</td></tr>
+    <tr><td><code>ValueError</code> from <code>float()</code> or <code>int()</code></td><td>The text is not a clean number. Check for stray spaces, units, or a decimal comma.</td></tr>
+    <tr><td><code>IndexError</code></td><td>You asked for a position past the end. A list of three items has positions 0, 1 and 2.</td></tr>
+    <tr><td><code>KeyError</code></td><td>That key is not in the dictionary. Check the spelling and the capitals.</td></tr>
+    <tr><td>The loop never stops</td><td>A <code>while</code> condition that never becomes false. Press <code>Ctrl+C</code>, then make sure something inside the loop changes the value being tested.</td></tr>
+    <tr><td>A total comes out wrong but no error appears</td><td>The accumulator is being reset inside the loop. It belongs on the line before the loop starts.</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
