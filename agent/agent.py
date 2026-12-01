@@ -12,11 +12,21 @@ Run from the project root:
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 from agent.tools import ai_exposure, predict_band, salary_stats
 
-MODEL = "gemini-3.5-flash-lite"  # 3.8-flash gave 503 "high demand" on 30 Nov
+# Free-tier models, tried in this order. If one is busy (503) or its daily
+# quota is used up (429), the agent moves on to the next one. gemini-4-hydrogen
+# is last because Google may use free-tier prompts to it to improve its products.
+MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-4-hydrogen",
+]
+SWITCH_ON = {429, 503}  # quota exceeded, model overloaded
 
 # DRAFT: this is the part to discuss in the team and tune by testing.
 SYSTEM_PROMPT = """\
@@ -53,27 +63,60 @@ load_dotenv()  # reads GEMINI_API_KEY from .env
 client = genai.Client()
 
 
-def create_chat():
-    """Create a Gemini chat session that can call our tools."""
-    config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        # Passing plain Python functions turns on automatic function calling:
-        # the SDK reads their docstrings and type hints, runs the functions
-        # Gemini asks for, and sends the results back until it has an answer.
-        tools=[salary_stats, ai_exposure, predict_band],
-        temperature=0.2,  # low = more consistent answers
-    )
-    return client.chats.create(model=MODEL, config=config)
+CONFIG = types.GenerateContentConfig(
+    system_instruction=SYSTEM_PROMPT,
+    # Passing plain Python functions turns on automatic function calling:
+    # the SDK reads their docstrings and type hints, runs the functions
+    # Gemini asks for, and sends the results back until it has an answer.
+    tools=[salary_stats, ai_exposure, predict_band],
+    temperature=0.2,  # low = more consistent answers
+)
 
 
-def ask(chat, question: str, show_tool_calls: bool = True) -> str:
-    """Send one question to the chat and return the answer text."""
-    history_length = len(chat.get_history())
-    response = chat.send_message(question)
+class SalaryChat:
+    """A Gemini chat that remembers which model in MODELS it is using."""
+
+    def __init__(self):
+        self.model_index = 0
+        self.session = self.start_session(history=[])
+
+    @property
+    def model(self) -> str:
+        return MODELS[self.model_index]
+
+    def start_session(self, history):
+        """Start a chat on the current model, carrying over earlier turns."""
+        return client.chats.create(model=self.model, config=CONFIG, history=history)
+
+
+def create_chat() -> SalaryChat:
+    """Create a chat with the salary agent."""
+    return SalaryChat()
+
+
+def ask(chat: SalaryChat, question: str, show_tool_calls: bool = True) -> str:
+    """Send one question to the chat and return the answer text.
+
+    On a 503 or 429 error, switch to the next model in MODELS and try again,
+    keeping the conversation so far. Raises the error if every model fails.
+    """
+    while True:
+        # Saved before sending, so a failed attempt never ends up in the history.
+        history = chat.session.get_history()
+        try:
+            response = chat.session.send_message(question)
+            break
+        except errors.APIError as error:
+            if error.code not in SWITCH_ON or chat.model_index == len(MODELS) - 1:
+                raise
+            old_model = chat.model
+            chat.model_index += 1
+            print(f"  [{old_model} returned {error.code}, switching to {chat.model}]")
+            chat.session = chat.start_session(history)
 
     if show_tool_calls:
         # Only look at the part of the history that belongs to this question.
-        new_turns = chat.get_history()[history_length:]
+        new_turns = chat.session.get_history()[len(history):]
         for content in new_turns:
             for part in content.parts or []:
                 if part.function_call:

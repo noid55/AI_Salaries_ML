@@ -166,3 +166,10 @@
 - **What:** `AI_Salaries_ML.ipynb` runs everything top to bottom on a fresh kernel in about 40 seconds: load → explore (2 figures) → clean → exposure join → bands → models (Table 1) → confusion matrix and feature importance (Figures 3–6) → ablation (Table 2) → agent. It checks that it rebuilds `clean_salaries.csv` exactly and reproduces every number in `results/` (e.g. tuned forest 0.516 accuracy, baseline 0.332). The agent section runs the tools without a key, and skips the LLM call cleanly if there is no key or Gemini is busy.
 - **Why it matters for the slides:** this is the "end to end" requirement and the source for the pipeline diagram (fetch → clean → categorise → exposure join → model → agent). The safe-skip design means the examiners can run it without our API key.
 - **Source:** `AI_Salaries_ML.ipynb`
+
+### 2026-12-01: Agent switches model automatically on 503 / 429
+- **Who:** Eirik
+- **Slide section:** GenAI / Limitations
+- **What:** The agent now tries five free Gemini models in order (`MODELS` in `agent/agent.py`). If one is overloaded (503) or out of daily quota (429), it moves to the next and keeps the conversation. Tested: simulated failures on the first two models, then real 429s on two more, and it switched each time; only when the last model also fails does it stop with the error.
+- **Why it matters for the slides:** the free tier is unreliable (we hit both errors on 30 Nov), and this makes the live demo much safer. Answers "what if the API fails during the demo?". Still keep the recorded fallback video.
+- **Source:** `agent/agent.py` (`MODELS`, `SalaryChat`, `ask`)

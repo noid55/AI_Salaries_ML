@@ -101,27 +101,29 @@ python -c "from agent.agent import create_chat, ask; print(ask(create_chat(), 'W
 
 ### Troubleshooting
 
-- **`503` or `429` errors**: see [Models and API errors](#models-and-api-errors) below.
+- **`503` or `429` errors**: the agent switches model automatically; see [Models and API errors](#models-and-api-errors) below.
 - **`ModuleNotFoundError: No module named 'agent'`**: run the command from the project root, with `-m`.
 - **API key errors**: check that `.env` is in the project root and the line is exactly `GEMINI_API_KEY=...` with no quotes or spaces.
 
 ### Models and API errors
 
-The model is set at the top of `agent/agent.py`:
+The agent tries the models in the `MODELS` list at the top of `agent/agent.py`, in order. If a model is busy (503) or its daily quota is used up (429), it **switches to the next model automatically** and keeps the conversation so far. You will see a line like:
 
-```python
-MODEL = "gemini-3.5-flash"
+```
+[gemini-3.5-flash-lite returned 503, switching to gemini-3.8-flash]
 ```
 
-If you get an error, change it to another model from this list. All of them are free on the Gemini API free tier and were available to our key on 30 Nov 2026 (checked against Google's pricing page and with `list_models`):
+Only if every model fails does it stop with the error. To change the order, edit `MODELS`.
+
+All models in the list are free on the Gemini API free tier and were available to our key on 30 Nov 2026 (checked against Google's pricing page and with `list_models`):
 
 | Model | Notes |
 |---|---|
-| `gemini-3.5-flash` | Default. Not listed on the pricing page, but works on our free key. Tested with our tools: correct answers. |
+| `gemini-3.5-flash-lite` | First choice. Smaller and faster, and usually available. |
 | `gemini-3.8-flash` | Newest flash model. Often busy (503). |
 | `gemini-3.6-flash` | Often busy (503). |
-| `gemini-3.5-flash-lite` | Smaller and faster. Good fallback when the others are busy. |
-| `gemini-4-hydrogen` | Free, but free-tier prompts may be used by Google to improve its products. |
+| `gemini-3.5-flash` | Not listed on the pricing page, but works on our free key. Tested with our tools: correct answers. |
+| `gemini-4-hydrogen` | Last, because Google may use free-tier prompts to it to improve its products. |
 
 Not on the free tier (do not use): `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, and `gemini-3.1-pro-preview`. `gemini-3.7-flash` shows up in `list_models` but not on Google's pricing page, so we do not rely on it.
 
@@ -129,12 +131,12 @@ Run `python -m agent.list_models` to see the models your own key can use.
 
 **`503 UNAVAILABLE` ("high demand")**
 - Meaning: Google's servers for that model are overloaded. It is not your key or our code, and it does not use up your quota.
-- Fix: wait a minute and try again, or switch to another model from the table.
+- Fix: the agent switches to the next model by itself. If all are busy, wait a minute and try again.
 
 **`429 RESOURCE_EXHAUSTED` ("quota exceeded")**
 - Meaning: you have used the free daily limit for that model, about 20 requests per model per day.
 - One question uses 2 to 3 requests: one where Gemini asks for the tools, one where it writes the answer, plus one more if it has to retry after a tool error. That is only about 7 to 10 questions per model per day.
-- Fix: the limit is per model, so switch to another model from the table. The quota resets daily, at about 09:00 Oslo time.
+- Fix: the limit is per model, so the agent switches to the next model by itself. The quota resets daily, at about 09:00 Oslo time.
 
 **Before a demo**
 - Avoid testing on the same day, so the quota is full.
