@@ -4,7 +4,7 @@ DATA3800 exam project. We predict salaries for AI and data jobs and relate them 
 
 ## Setup
 
-Requires Python 3.11 or newer. From the project root, in PowerShell:
+Requires Python 3.14 (the version we ran everything with, see `requirements.txt`). The pinned scikit-learn version must match the one that saved `results/salary_band_model.joblib`. From the project root, in PowerShell:
 
 ```powershell
 python -m venv .venv

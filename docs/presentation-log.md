@@ -173,3 +173,10 @@
 - **What:** The agent now tries five free Gemini models in order (`MODELS` in `agent/agent.py`). If one is overloaded (503) or out of daily quota (429), it moves to the next and keeps the conversation. Tested: simulated failures on the first two models, then real 429s on two more, and it switched each time; only when the last model also fails does it stop with the error.
 - **Why it matters for the slides:** the free tier is unreliable (we hit both errors on 30 Nov), and this makes the live demo much safer. Answers "what if the API fails during the demo?". Still keep the recorded fallback video.
 - **Source:** `agent/agent.py` (`MODELS`, `SalaryChat`, `ask`)
+
+### 2026-12-01: Table 1 and Table 2 use different forests (ablation note)
+- **Who:** Eirik (found in the PR #2 review)
+- **Slide section:** Results
+- **What:** The ablation (Table 2) retrains a random forest with default settings, so its "Full model" row is 0.511 accuracy, while the tuned forest in Table 1 (`min_samples_leaf=20`, the saved model) is 0.516. Notebook section 9 and `decisions.md` §7 now say this.
+- **Why it matters for the slides:** an examiner comparing the two tables will ask why "Full model" is lower than the best model. Answer: the ablation compares rows with each other using the same model each time, so the conclusion (exposure adds nothing beyond job category) holds; the 0.005 gap is just the tuning. Related question from PR 1: the tuned forest (0.516) and logistic regression (0.515) are a tie on the test set.
+- **Source:** `AI_Salaries_ML.ipynb` section 9, `modelling.py` NOTE in section 9, `decisions.md` §7
